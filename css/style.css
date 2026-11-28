@@ -1259,3 +1259,10 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 .legs-view button[aria-pressed="true"]{ background: var(--navy); color: var(--white); box-shadow: 0 4px 12px rgba(30,46,61,0.25); }
 .legs-view{ background: var(--white); }
 @media (max-width: 640px){ .legs-toolbar{ align-items:flex-start; } .legs-left{ gap: 10px; } }
+
+/* benefits without photos: compact navy cards, text at the top */
+.adv-card, .adv-top .adv-card{ min-height: 0; align-items: flex-start; }
+.adv-card::after{ display: none; }
+.adv-body{ padding: 30px 28px 32px; }
+.adv-card{ border-top: 3px solid var(--accent); }
+@media (max-width: 800px){ .adv-card, .adv-top .adv-card{ min-height: 0; } }
