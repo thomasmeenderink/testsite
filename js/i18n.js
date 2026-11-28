@@ -1,6 +1,6 @@
 /* =====================================================================
-   Language. English pages live in the site root, Dutch pages in /nl/.
-   <html lang="en"> or <html lang="nl" data-root="../"> tells the scripts
+   Language. Dutch pages live in the site root, English pages in /en/.
+   <html lang="nl"> or <html lang="en" data-root="../"> tells the scripts
    which texts to use and where the images are.
    ===================================================================== */
 const LANG = (document.documentElement.lang || 'en').slice(0, 2) === 'nl' ? 'nl' : 'en';
