@@ -1266,3 +1266,8 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 .adv-body{ padding: 30px 28px 32px; }
 .adv-card{ border-top: 3px solid var(--accent); }
 @media (max-width: 800px){ .adv-card, .adv-top .adv-card{ min-height: 0; } }
+
+/* drawn icons instead of emoji, so they look the same on every device */
+.ic{ width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic .ic-fill{ fill: currentColor; stroke: none; }
+.dt-clock{ width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; color: var(--accent); }

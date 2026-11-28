@@ -614,7 +614,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
             <div class="dt-facts">
               <div>
                 <span class="dt-label">${t('departure')} ${l.flexible ? `<em class="dt-flex">${t('flexible')}</em>` : ''}</span>
-                <strong><span aria-hidden="true">🕓</span> ${esc(l.when)}</strong>
+                <strong><svg class="ic dt-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${esc(l.when)}</strong>
               </div>
               <div class="right">
                 <span class="dt-label">${t('paxLabel')}</span>
