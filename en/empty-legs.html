@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All empty legs · DutchJet</title>
+<meta name="description" content="All current DutchJet empty legs in one place. Filter by departure, destination and number of passengers and reserve straight away.">
+<link rel="icon" type="image/webp" href="../images/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=20a6ab82">
+<!--OG-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DutchJet">
+<meta property="og:title" content="All empty legs · DutchJet">
+<meta property="og:description" content="All current DutchJet empty legs in one place. Filter by departure, destination and number of passengers and reserve straight away.">
+<meta property="og:url" content="https://thomasmeenderink.github.io/testsite/en/empty-legs.html">
+<meta property="og:image" content="https://thomasmeenderink.github.io/testsite/images/og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<!--/OG-->
+<!--ALT-->
+<link rel="alternate" hreflang="nl" href="https://thomasmeenderink.github.io/testsite/empty-legs.html">
+<link rel="alternate" hreflang="en" href="https://thomasmeenderink.github.io/testsite/en/empty-legs.html">
+<link rel="alternate" hreflang="x-default" href="https://thomasmeenderink.github.io/testsite/empty-legs.html">
+<!--/ALT-->
+</head>
+<body>
+<!--HEADER-->
+<header id="top">
+  <div class="bar">
+    <a href="index.html" class="logo" aria-label="DutchJet home">
+      <span class="logo-mark"><img src="../images/logo-dutchjet.webp" alt="DutchJet"></span>
+    </a>
+    <nav class="menu" id="menu">
+      <a href="empty-legs.html" aria-current="page">Empty legs</a>
+      <a href="private-jet-charter.html">Private jet charter</a>
+      <a href="about.html">About us</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact.html">Contact</a>
+      <a href="private-jet-charter.html#request" class="menu-cta" data-open-request>Request a flight</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <a href="empty-legs.html" hreflang="en" lang="en" aria-current="true">EN</a>
+      <a href="../empty-legs.html" hreflang="nl" lang="nl">NL</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<!--/HEADER-->
+
+
+
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <div class="crumbs"><a href="index.html">Home</a> / Empty legs</div>
+    <h1>All <em>empty legs</em> in one place</h1>
+    <p class="hero-lead">These flights are already scheduled and fly empty to their next destination. You book the entire aircraft for a fraction of the charter price.</p>
+  </div>
+</section>
+
+<section class="section-grey" id="results">
+  <div>
+    <form class="search-bar legs-bar" onsubmit="return false" autocomplete="off" aria-label="Filter empty legs">
+      <label class="sb-field sb-from"><span>FROM</span><input id="flFrom" list="cityList" placeholder="Anywhere"></label>
+      <button type="button" class="sb-swap" id="flSwap" aria-label="Swap departure and destination">⇆</button>
+      <label class="sb-field sb-to"><span>TO</span><input id="flTo" list="cityList" placeholder="Anywhere"></label>
+      <label class="sb-field sb-when"><span>DEPARTURE DATE</span><input id="flDate" type="text" data-date placeholder="Any time"></label>
+      <label class="sb-field sb-pax"><span>PASSENGERS</span>
+        <select id="flPax">
+          <option value="">All</option>
+          <option value="1">1 passenger</option>
+          <option value="2">2 passengers</option>
+          <option value="3">3 passengers</option>
+          <option value="4">4 passengers</option>
+          <option value="5">5 passengers</option>
+          <option value="6">6 passengers</option>
+          <option value="7">7 passengers</option>
+          <option value="8">8 passengers</option>
+          <option value="9">9 passengers</option>
+          <option value="10">10 passengers</option>
+          <option value="11">11 passengers</option>
+          <option value="12">12+ passengers</option>
+        </select>
+      </label>
+      <label class="sb-field sb-sort"><span>SORT BY</span>
+        <select id="flSort">
+          <option value="date">Departure date</option>
+          <option value="price">Lowest price</option>
+          <option value="discount">Highest discount</option>
+        </select>
+      </label>
+    </form>
+    <div class="legs-toolbar">
+      <div class="legs-left">
+        <div class="trip-switch legs-view" role="group" aria-label="Type of trip">
+          <button type="button" data-view="oneway" aria-pressed="true">One way</button>
+          <button type="button" data-view="return" aria-pressed="false">Return trips</button>
+        </div>
+        <p class="legs-count" id="flCount" aria-live="polite"></p>
+      </div>
+      <button type="button" class="legs-reset" id="flReset" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        Clear filters
+      </button>
+    </div>
+    <div class="legs-grid" data-deals="list"></div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2 class="section-title">What is an <em>empty leg</em>?</h2>
+    <p class="section-lead">A private jet that has dropped off a client often has to fly home empty or on to its next assignment. We call that empty flight an empty leg.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-num">01</div>
+        <h3>The flight is already set</h3>
+        <p>The route and time are set by the original assignment. That is why the price is much lower than for a tailored flight.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">02</div>
+        <h3>You reserve the aircraft</h3>
+        <p>Choose a flight and leave your details. The price is for the entire aircraft, however many seats you use.</p>
+      </div>
+      <div class="card">
+        <div class="card-num">03</div>
+        <h3>Confirmed by the operator</h3>
+        <p>An empty leg is only final once it is confirmed. If the original assignment changes, the empty leg can change too.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cta-band">
+    <div>
+      <h2>Is your route <em>not</em> listed?</h2>
+      <p>Request a tailored flight. You choose your own departure, destination and time.</p>
+    </div>
+    <div class="btn-row">
+      <a href="private-jet-charter.html" class="btn ghost">About private jet charter</a>
+      <a href="private-jet-charter.html#request" class="btn primary" data-open-request>Request a flight →</a>
+    </div>
+  </div>
+</section>
+
+<!--FOOTER-->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a href="index.html" class="footer-logo"><img src="../images/logo-dutchjet-light.webp" alt="DutchJet home"></a>
+      <p>Empty legs, real prices. Fly private on routes that are being flown anyway, or let us plan a flight around you.</p>
+    </div>
+    <div>
+      <h4>PAGES</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="empty-legs.html" aria-current="page">All empty legs</a></li>
+        <li><a href="private-jet-charter.html">Private jet charter</a></li>
+        <li><a href="about.html">About us</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>CONTACT</h4>
+      <ul>
+        <li><a href="mailto:dutchjet0@gmail.com">dutchjet0@gmail.com</a></li>
+        <li><a href="contact.html">Contact form</a></li>
+        <li><a href="https://chat.whatsapp.com/F7fUqCvoH8E4xoSmTZHpea" target="_blank" rel="noopener">WhatsApp community</a></li>
+        <li><a href="private-jet-charter.html#request" data-open-request>Request a flight</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 DutchJet · Empty legs, real prices.</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<!--/FOOTER-->
+
+
+
+<script src="../js/i18n.js?v=c41e5320"></script>
+<script src="../js/deals.js?v=a54ed954"></script>
+<script src="../js/site.js?v=7536ae91"></script>
+<script src="../js/dropdowns.js?v=9c466354"></script>
+
+</body>
+</html>
