@@ -1288,3 +1288,7 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .wa-float span{ display:none; }
   .wa-float svg{ width: 30px; height: 30px; }
 }
+
+/* empty legs page: filter bar closer to the page header */
+#results{ padding-top: 36px; }
+@media (max-width: 800px){ #results{ padding-top: 28px; } }
