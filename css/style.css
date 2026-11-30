@@ -1343,3 +1343,47 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .nf-row > :nth-child(2){ grid-column: 1 / -1; order: 3; }
   .nf-flap i{ font-size: 0.82rem; }
 }
+
+/* the two notes under the trip card's button share one spot, so switching between
+   "Empty leg zoeken" and "Nieuwe aanvraag" never changes the card's height */
+.trip-notes{ display:grid; }
+.trip-notes > .trip-note{ grid-area: 1 / 1; }
+.trip-notes > .trip-note[hidden]{ display:block; visibility:hidden; }
+/* field labels in the trip card stay on one line, also when two dates sit side by side on a phone */
+.trip-card .tf-row .sb-field > span{ white-space: nowrap; }
+@media (max-width: 420px){ .trip-card .tf-row .sb-field > span{ font-size: 0.64rem; letter-spacing: 0.06em; } }
+@media (max-width: 340px){ .trip-card .tf-row .sb-field > span{ font-size: 0.6rem; letter-spacing: 0.02em; } }
+@media (max-width: 340px){ .charter-form .tf-row .sb-field > span{ white-space: normal; } }
+
+/* trip card: no dividing line under the title */
+.trip-card h2{ border-bottom: none; padding-bottom: 0; }
+.trip-card .trip-switch{ margin-top: 22px; }
+.charter-form .trip-fields{ margin-top: 22px; }
+
+/* image placeholders: where a photo belongs (replace the <div class="ph …"> by an <img>) */
+.ph{
+  display:flex; align-items:center; justify-content:center; gap: 8px;
+  border: 2px dashed rgba(30,46,61,0.22); border-radius: 12px; color: var(--text-dim);
+  font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  background: repeating-linear-gradient(135deg, rgba(30,46,61,0.03) 0 12px, transparent 12px 24px);
+  pointer-events: none;
+}
+.ph::before{
+  content:''; width: 22px; height: 22px; flex: 0 0 auto; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='M21 17l-5-5-9 8'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='M21 17l-5-5-9 8'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* background photo of a dark block: a frame round the whole block, the label bottom right */
+.ph-bg{
+  position:absolute; inset: 14px; z-index: 1; align-items:flex-end; justify-content:flex-end; padding: 14px 16px;
+  border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 12px, transparent 12px 24px);
+}
+.ph-bg.ph-light{ border-color: rgba(30,46,61,0.18); color: rgba(30,46,61,0.45); background: repeating-linear-gradient(135deg, rgba(30,46,61,0.03) 0 12px, transparent 12px 24px); }
+/* photo at the top of a benefits card */
+.adv-card, .adv-top .adv-card{ flex-direction: column; align-items: stretch; }
+.ph-card{ height: 150px; margin: 14px 14px 0; border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55); background: repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 12px, transparent 12px 24px); }
+.adv-top .ph-card{ height: 210px; }
+/* photo beside a block of text */
+.ph-photo{ aspect-ratio: 4 / 3; border-radius: 16px; }
+@media (max-width: 640px){ .ph-bg{ inset: 8px; padding: 10px 12px; font-size: 0.64rem; } .ph-card{ height: 120px; } }
