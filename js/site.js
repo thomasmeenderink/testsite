@@ -646,6 +646,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
               <button type="button" class="dt-nav next" aria-label="${t('nextPhoto')}">›</button>
               <span class="dt-count">1 / ${images.length}</span>` : ''}
             <span class="dt-tag">${esc(l.plane)} · ${esc(l.cls)}</span>
+            ${l.superDeal ? SUPER_DEAL_HTML : ''}
             ${pct ? `<span class="dt-discount">−${pct}%</span>` : ''}
           </div>
           <div class="dt-info">

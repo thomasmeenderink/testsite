@@ -14,6 +14,7 @@
      price       price in euros, oldPrice (optional) the regular charter price
      duration    optional, e.g. '55m' or '1h 20m'
      images      photos; the first is shown on the card
+   superDeal: true   optional: puts the orange "SUPER DEAL" sticker on the card and the pop-up
 
    Flights that have left are hidden by themselves; remove them here whenever convenient.
    ===================================================================== */
@@ -41,7 +42,7 @@ const CJ2PLUS_PHOTOS = ['images/cj2plus-exterieur.webp', 'images/cj2plus-cabine-
 const FALCON900LX_PHOTOS = ['images/falcon900lx-taxibaan.webp', 'images/falcon900lx-hangar.webp', 'images/falcon900lx-neus.webp', 'images/falcon900lx-cabine-lang.webp', 'images/falcon900lx-cabine.webp', 'images/falcon900lx-tafel.webp', 'images/falcon900lx-gangpad.webp', 'images/falcon900lx-lounge-zij.webp'];
 const DEALS = [
   { from: 'EHAM', to: 'EGSS', date: '2026-12-02', time: '10:30', plane: 'Cessna Citation CJ3', class: 'light', seats: 7,
-    duration: '55m', oldPrice: 11000, price: 5800, images: CJ3_PHOTOS },
+    duration: '55m', oldPrice: 11000, price: 5800, images: CJ3_PHOTOS, superDeal: true },
   { from: 'EGSS', to: 'EHAM', date: '2026-12-04', time: '18:00', plane: 'Cessna Citation CJ3', class: 'light', seats: 7,
     duration: '55m', oldPrice: 10650, price: 5650, images: CJ3_PHOTOS },
   { from: 'EHAM', to: 'LFMD', date: '2026-10-31', time: '14:00', plane: 'Cessna Citation CJ2+', class: 'light', seats: 7,
@@ -100,10 +101,13 @@ const LEGS = DEALS.filter(d => departsAt(d) > new Date()).map((d, i) => {
     priceNum: d.price, price: euro(d.price),
     oldNum: d.oldPrice || 0, oldPrice: d.oldPrice ? euro(d.oldPrice) : '',
     images: (d.images || []).map(src => ROOT + src),
-    img: ROOT + ((d.images || [])[0] || ''), imgClass: d.imgClass || ''
+    img: ROOT + ((d.images || [])[0] || ''), imgClass: d.imgClass || '',
+    superDeal: !!d.superDeal
   };
 });
 
+// the "SUPER DEAL" sticker (same wording in both languages)
+const SUPER_DEAL_HTML = '<span class="super-deal" aria-hidden="true"><b>SUPER</b><b>DEAL</b></span>';
 function dealCardHtml(d, i){
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const photos = d.images.length ? d.images : [d.img];
@@ -114,6 +118,7 @@ function dealCardHtml(d, i){
       <div class="deal-scene">
         <div class="card-photos">
           ${photos.map((src, n) => `<img src="${esc(src)}" alt="${esc(d.plane)}${photos.length > 1 ? ', ' + t('photo') + ' ' + (n + 1) : ''}" class="${esc(d.imgClass || '')}${isPlan(src) ? ' is-plan' : ''}" loading="lazy" draggable="false">`).join('')}
+        ${d.superDeal ? SUPER_DEAL_HTML : ''}
         </div>
         ${photos.length > 1 ? `
           <button type="button" class="photo-nav prev" aria-label="${t('prevPhoto')}" tabindex="-1">‹</button>

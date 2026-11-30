@@ -1387,3 +1387,30 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 /* photo beside a block of text */
 .ph-photo{ aspect-ratio: 4 / 3; border-radius: 16px; }
 @media (max-width: 640px){ .ph-bg{ inset: 8px; padding: 10px 12px; font-size: 0.64rem; } .ph-card{ height: 120px; } }
+
+/* "SUPER DEAL" sticker on a deal card and in its pop-up (set superDeal: true in js/deals.js) */
+.super-deal{
+  position:absolute; top: 14px; left: 12px; z-index: 2; pointer-events:none;
+  display:flex; flex-direction:column; align-items:flex-start;
+  transform: rotate(-7deg); transform-origin: left top;
+  font-family: 'Luckiest Guy', 'Inter', sans-serif; font-weight: 400; line-height: 1; letter-spacing: 0.03em;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.28));
+}
+.super-deal b{
+  display:block; font-weight: 400; color: var(--white); font-size: 1.3rem;
+  padding: 8px 12px 4px; border-radius: 11px;
+}
+.super-deal b:first-child{ background: var(--navy); }
+.super-deal b:last-child{ position:relative; background: var(--orange); margin: -6px 0 0 14px; }
+.deal-card:hover .super-deal{ transform: rotate(-7deg) scale(1.04); }
+.super-deal{ transition: transform .25s ease; }
+/* in the pop-up: bottom right, clear of the close and share buttons */
+.dt-gallery .super-deal{ top: auto; left: auto; right: 18px; bottom: 58px; z-index: 3; transform-origin: right bottom; }
+.dt-gallery .super-deal b{ font-size: 1.55rem; }
+@media (max-width: 640px){
+  .super-deal b{ font-size: 1.1rem; padding: 7px 10px 3px; border-radius: 9px; }
+  /* the pop-up photo is low on a phone: keep the sticker under the photo arrows */
+  .dt-gallery .super-deal{ right: 12px; bottom: 50px; }
+  .dt-gallery .super-deal b{ font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce){ .super-deal{ transition: none; } }
