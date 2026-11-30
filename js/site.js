@@ -71,7 +71,38 @@ document.addEventListener('invalid', e => {
   document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', ()=> setOpen(false)));
 })();
 
-// EN | NL: switching language keeps the search filters and an open flight (#deal=…)
+// Language choice: the page has two plain links (NL, EN); they become a button with the flag of
+// the current language and a small menu with both languages.
+document.querySelectorAll('.lang-switch').forEach(box => {
+  const link = code => box.querySelector(`a[hreflang="${code}"]`);
+  const nl = link('nl'), en = link('en');
+  if (!nl || !en) return;
+  const cur = document.documentElement.lang === 'en' ? 'en' : 'nl';
+  const item = (a, code, name) =>
+    `<a href="${a.getAttribute('href')}" hreflang="${code}" lang="${code}" role="menuitem"${code === cur ? ' aria-current="true"' : ''}><span class="flag flag-${code}" aria-hidden="true"></span>${name}</a>`;
+  box.removeAttribute('role');
+  box.innerHTML = `
+    <button type="button" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${cur === 'en' ? 'Language: English' : 'Taal: Nederlands'}">
+      <span class="flag flag-${cur}" aria-hidden="true"></span>${cur.toUpperCase()}
+      <svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="lang-menu" role="menu" hidden>${item(nl, 'nl', 'Nederlands')}${item(en, 'en', 'English')}</div>`;
+  const btn = box.querySelector('.lang-btn'), menu = box.querySelector('.lang-menu');
+  const setOpen = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', () => {
+    setOpen(menu.hidden);
+    if (!menu.hidden) (menu.querySelector('[aria-current]') || menu.querySelector('a')).focus();
+  });
+  document.addEventListener('click', e => { if (!box.contains(e.target)) setOpen(false); });
+  box.addEventListener('keydown', e => {
+    const items = [...menu.querySelectorAll('a')], i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { setOpen(false); btn.focus(); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) {
+      e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    }
+  });
+});
+// switching language keeps the search filters and an open flight (#deal=…)
 document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', () => {
   a.href = a.href.split(/[?#]/)[0] + location.search + (location.hash.startsWith('#deal=') ? location.hash : '');
 }));
