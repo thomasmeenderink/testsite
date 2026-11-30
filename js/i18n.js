@@ -25,7 +25,7 @@ const STRINGS = {
     buildOwnLead: 'Complete your trip and leave your details. We will send you a tailored proposal.',
     yourTrip: 'YOUR TRIP', yourDetails: 'YOUR DETAILS', yourFlight: 'YOUR FLIGHT',
     fFrom: 'FROM', fTo: 'TO', fDeparture: 'DEPARTURE DATE', fReturn: 'RETURN DATE', fPax: 'PASSENGERS',
-    fName: 'NAME', fEmail: 'EMAIL', fPhone: 'PHONE', fNote: 'MESSAGE',
+    fName: 'NAME', fEmail: 'EMAIL', fPhone: 'PHONE NUMBER', fNote: 'MESSAGE',
     phFrom: 'Departure', phTo: 'Destination', phName: 'First and last name', phEmail: 'you@example.com',
     phPhone: '+44 7700 900123', phNote: 'For example preferred departure time, luggage or pets',
     phNoteLeg: 'For example luggage, pets or a question about the flight',
@@ -58,7 +58,7 @@ const STRINGS = {
     on: 'On {date}', flight1: '1 flight', flightsN: '{n} flights',
     noLegsOnDay: 'No empty legs on {date}. These fly in the week around it.',
     weekAround: 'A week around your date', legs1: 'empty leg', legsN: 'empty legs', ofTotal: ' of {n}',
-    noLegsAround: 'No empty legs around {date}', noLegsRoute: 'No empty legs on this route', noLegsNow: 'No empty legs available right now', waJoin: 'Join our WhatsApp community',
+    noLegsAround: 'No empty legs around {date}', noLegsRoute: 'No empty legs on this route', noLegsNow: 'No empty legs available right now', waJoin: 'Get deals on WhatsApp',
     noLegsLead: 'Request a new flight and we will send you a tailored proposal.', requestAFlight: 'Request a flight',
     // contact
     messageSent: 'Message sent', thanks: 'Thank you, {name}. We will get back to you as soon as possible at {email}.',
@@ -74,7 +74,7 @@ const STRINGS = {
     comboOut: 'OUT', comboBack: 'BACK', comboReserve: 'RESERVE BOTH ›', comboBadge: 'RETURN TRIP', comboYourTrip: 'YOUR RETURN TRIP',
     comboLead: '2 empty legs · {price} in total · up to {n} passengers', comboSubmit: 'Reserve both flights · {price}',
     returns1: 'return trip', returnsN: 'return trips', noReturns: 'No return trips on this route',
-    popularFrom: 'Amsterdam', popularTo: ['London', 'Nice', 'Ibiza', 'Cannes', 'Geneva', 'Mykonos']
+    popularFrom: 'Amsterdam', popularTo: ['London', 'Nice', 'Ibiza', 'Cannes', 'Geneva', 'Paris']
   },
   nl: {
     close: 'Sluiten', send: 'Versturen…', retry: 'Opnieuw proberen', anywhere: 'Overal', allRoutes: 'Alle routes',
@@ -89,7 +89,7 @@ const STRINGS = {
     buildOwnLead: 'Vul je reis aan en laat je gegevens achter. We sturen je een voorstel op maat.',
     yourTrip: 'JE REIS', yourDetails: 'JE GEGEVENS', yourFlight: 'JE VLUCHT',
     fFrom: 'VAN', fTo: 'NAAR', fDeparture: 'VERTREKDATUM', fReturn: 'RETOURDATUM', fPax: 'PASSAGIERS',
-    fName: 'NAAM', fEmail: 'E-MAIL', fPhone: 'TELEFOON', fNote: 'OPMERKING',
+    fName: 'NAAM', fEmail: 'E-MAIL', fPhone: 'TELEFOONNUMMER', fNote: 'OPMERKING',
     phFrom: 'Vertrekplaats', phTo: 'Bestemming', phName: 'Voor- en achternaam', phEmail: 'jij@voorbeeld.nl',
     phPhone: '+31 6 12345678', phNote: 'Bijvoorbeeld gewenste vertrektijd, bagage of huisdieren',
     phNoteLeg: 'Bijvoorbeeld bagage, huisdieren of een vraag over de vlucht',
@@ -118,7 +118,7 @@ const STRINGS = {
     on: 'Op {date}', flight1: '1 vlucht', flightsN: '{n} vluchten',
     noLegsOnDay: 'Geen empty legs op {date}. Deze vliegen in de week eromheen.',
     weekAround: 'Een week rondom je datum', legs1: 'empty leg', legsN: 'empty legs', ofTotal: ' van de {n}',
-    noLegsAround: 'Geen empty legs rond {date}', noLegsRoute: 'Geen empty legs op deze route', noLegsNow: 'Op dit moment geen empty legs', waJoin: 'Word lid van onze WhatsApp-community',
+    noLegsAround: 'Geen empty legs rond {date}', noLegsRoute: 'Geen empty legs op deze route', noLegsNow: 'Op dit moment geen empty legs', waJoin: 'Ontvang deals via WhatsApp',
     noLegsLead: 'Vraag een nieuwe vlucht aan, dan sturen we je een voorstel op maat.', requestAFlight: 'Vraag een vlucht aan',
     messageSent: 'Bericht verstuurd', thanks: 'Bedankt, {name}. We reageren zo snel mogelijk via {email}.',
     chooseDate: 'Kies een datum', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', clearDate: 'Datum wissen',
@@ -130,7 +130,7 @@ const STRINGS = {
     comboOut: 'HEEN', comboBack: 'TERUG', comboReserve: 'RESERVEER BEIDE ›', comboBadge: 'RETOUR', comboYourTrip: 'JE RETOUR',
     comboLead: '2 empty legs · {price} totaal · tot {n} passagiers', comboSubmit: 'Reserveer beide vluchten · {price}',
     returns1: 'retour', returnsN: 'retouren', noReturns: 'Geen retouren op deze route',
-    popularFrom: 'Amsterdam', popularTo: ['Londen', 'Nice', 'Ibiza', 'Cannes', 'Genève', 'Mykonos']
+    popularFrom: 'Amsterdam', popularTo: ['Londen', 'Nice', 'Ibiza', 'Cannes', 'Genève', 'Parijs']
   }
 };
 
