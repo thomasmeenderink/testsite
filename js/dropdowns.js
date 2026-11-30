@@ -144,6 +144,14 @@
     btn.addEventListener('keydown', e => {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); }
     });
+    // A click on the field's name or the space around the button would reach the hidden <select>
+    // through its label and open the browser's own list; open this list instead.
+    sel.addEventListener('mousedown', e => e.preventDefault());
+    host.addEventListener('click', e => {
+      if (btn.contains(e.target) || (current && current.panel.contains(e.target))) return;
+      e.preventDefault();
+      if (!current || current.anchor !== btn) open();
+    });
   }
 
   /* ---------- city fields ---------- */
