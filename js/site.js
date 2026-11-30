@@ -395,6 +395,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
           <label>${t('fEmail')}<input name="email" type="email" required placeholder="${t('phEmail')}" autocomplete="email"></label>
           <label>${t('fPhone')}<input name="phone" type="tel" placeholder="${t('phPhone')}" autocomplete="tel"></label>
           <label>${t('fPax')}<select name="pax" required>${paxOptions(q.pax || '1')}</select></label>
+          <label class="full">${t('fNote')}<textarea name="message" placeholder="${t('phNoteLeg')}"></textarea></label>
         </div>
         <button type="submit" class="req-submit">${t('reserveLeg')}</button>
         <p class="req-note">${t('reserveNote')}</p>
@@ -421,6 +422,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Soort': 'Empty leg', 'Taal': LANG.toUpperCase(), 'Route': route, 'Details': details,
         'Naam': f.elements.name.value.trim(), 'E-mail': email,
         'Telefoon': f.elements.phone.value.trim() || '-',
+        'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
       }).then(() => showDone(t('reservationSent'), t('reservationDone', { route, details, email })))
         .catch(() => showError(f));
@@ -486,6 +488,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
           <label>${t('fEmail')}<input name="email" type="email" required placeholder="${t('phEmail')}" autocomplete="email"></label>
           <label>${t('fPhone')}<input name="phone" type="tel" placeholder="${t('phPhone')}" autocomplete="tel"></label>
           <label>${t('fPax')}<select name="pax" required>${paxOptions('1')}</select></label>
+          <label class="full">${t('fNote')}<textarea name="message" placeholder="${t('phNoteLeg')}"></textarea></label>
         </div>
         <button type="submit" class="req-submit">${t('comboSubmit', { price: euro(price) })}</button>
         <p class="req-note">${t('reserveNote')}</p>
@@ -512,6 +515,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Passagiers': pax, 'Totaal': euro(price),
         'Naam': f.elements.name.value.trim(), 'E-mail': email,
         'Telefoon': f.elements.phone.value.trim() || '-',
+        'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
       }).then(() => showDone(t('reservationSent'), t('reservationDone', { route, details, email })))
         .catch(() => showError(f));
