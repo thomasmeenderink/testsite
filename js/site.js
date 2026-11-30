@@ -884,7 +884,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     });
   }
 
-  /* ---------- trip card (hero; charter page uses data-mode="new") ---------- */
+  /* ---------- trip card (data-mode on the form picks the starting tab; "new" on the homepage and the charter page) ---------- */
   document.querySelectorAll('.trip-card').forEach(trip => {
     let mode = trip.dataset.mode || 'leg';
     const date = trip.elements.date, back = trip.elements.returnDate;
