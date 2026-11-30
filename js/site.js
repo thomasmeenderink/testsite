@@ -61,6 +61,15 @@ document.addEventListener('invalid', e => {
   });
 })();
 
+// "Back to top": #top is the sticky header, which is always in view, so the browser
+// would hardly scroll. Scroll to the very top instead, without adding #top to the address.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href="#top"]');
+  if (!a) return;
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
 (function(){
   const header = document.getElementById('top');
   const toggle = document.getElementById('menuToggle');
