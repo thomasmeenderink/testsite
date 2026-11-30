@@ -1,6 +1,8 @@
 // Booking requests and sign-ups are delivered by FormSubmit (formsubmit.co) to this address.
 // The first submission triggers a one-time activation mail from FormSubmit to this inbox.
 const REQUEST_EMAIL = 'dutchjet0@gmail.com';
+// the address shown to visitors (the forms still deliver to REQUEST_EMAIL)
+const CONTACT_EMAIL = 'info@dutchjet.nl';
 function sendRequest(subject, fields){
   return fetch('https://formsubmit.co/ajax/' + REQUEST_EMAIL, {
     method: 'POST',
@@ -275,7 +277,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     const btn = f.querySelector('.req-submit'), note = f.querySelector('.req-note');
     btn.disabled = false; btn.textContent = t('retry');
     note.classList.add('error');
-    note.textContent = t('sendFailed', { email: REQUEST_EMAIL });
+    note.textContent = t('sendFailed', { email: CONTACT_EMAIL });
   }
 
   /* ---------- pop-up: new flight request ---------- */
@@ -1046,7 +1048,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     }).catch(() => {
       btn.disabled = false; btn.textContent = t('retry');
       note.classList.add('error');
-      note.textContent = t('sendFailed', { email: REQUEST_EMAIL });
+      note.textContent = t('sendFailed', { email: CONTACT_EMAIL });
     });
   });
 })();
