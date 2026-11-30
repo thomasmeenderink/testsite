@@ -1343,3 +1343,14 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .nf-row > :nth-child(2){ grid-column: 1 / -1; order: 3; }
   .nf-flap i{ font-size: 0.82rem; }
 }
+
+/* the two notes under the trip card's button share one spot, so switching between
+   "Empty leg zoeken" and "Nieuwe aanvraag" never changes the card's height */
+.trip-notes{ display:grid; }
+.trip-notes > .trip-note{ grid-area: 1 / 1; }
+.trip-notes > .trip-note[hidden]{ display:block; visibility:hidden; }
+/* field labels in the trip card stay on one line, also when two dates sit side by side on a phone */
+.trip-card .tf-row .sb-field > span{ white-space: nowrap; }
+@media (max-width: 420px){ .trip-card .tf-row .sb-field > span{ font-size: 0.64rem; letter-spacing: 0.06em; } }
+@media (max-width: 340px){ .trip-card .tf-row .sb-field > span{ font-size: 0.6rem; letter-spacing: 0.02em; } }
+@media (max-width: 340px){ .charter-form .tf-row .sb-field > span{ white-space: normal; } }
