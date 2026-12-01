@@ -1414,3 +1414,13 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .dt-gallery .super-deal b{ font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce){ .super-deal{ transition: none; } }
+
+/* Instagram icon in the footer */
+.footer-social{ display:flex; gap: 10px; margin-top: 20px; }
+.footer-social a{
+  display:inline-flex; align-items:center; justify-content:center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25); color: var(--white); transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.footer-social a:hover{ border-color: var(--accent); color: var(--accent); background: rgba(240,108,37,0.08); }
+.footer-social svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.footer-social .ig-dot{ fill: currentColor; stroke: none; }
