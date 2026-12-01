@@ -1,10 +1,9 @@
-// Booking requests and sign-ups are delivered by FormSubmit (formsubmit.co) to this address.
-// The first submission triggers a one-time activation mail from FormSubmit to this inbox.
-const REQUEST_EMAIL = 'dutchjet0@gmail.com';
-// the address shown to visitors (the forms still deliver to REQUEST_EMAIL)
+// Every form (contact, flight requests, reservations) is delivered by FormSubmit (formsubmit.co)
+// to this address, which is also the one shown to visitors. After changing it, the first
+// submission triggers a one-time activation mail from FormSubmit to the new inbox.
 const CONTACT_EMAIL = 'info@dutchjet.nl';
 function sendRequest(subject, fields){
-  return fetch('https://formsubmit.co/ajax/' + REQUEST_EMAIL, {
+  return fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields))
