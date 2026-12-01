@@ -74,7 +74,10 @@ const STRINGS = {
     comboOut: 'OUT', comboBack: 'BACK', comboReserve: 'RESERVE BOTH ›', comboBadge: 'RETURN TRIP', comboYourTrip: 'YOUR RETURN TRIP',
     comboLead: '2 empty legs · {price} in total · up to {n} passengers', comboSubmit: 'Reserve both flights · {price}',
     returns1: 'return trip', returnsN: 'return trips', noReturns: 'No return trips on this route',
-    popularFrom: 'Amsterdam', popularTo: ['London', 'Nice', 'Ibiza', 'Cannes', 'Geneva', 'Paris']
+    popularFrom: 'Amsterdam', popularTo: ['London', 'Nice', 'Ibiza', 'Cannes', 'Geneva', 'Paris'],
+    // suggestions under the From and To fields, in this order (Dutch and Belgian airports first)
+    fromCities: ['Amsterdam', 'Rotterdam', 'Antwerp', 'Brussels'],
+    toCities: ['Nice', 'Cannes', 'Ibiza', 'Palma de Mallorca', 'Geneva', 'Paris', 'Milan', 'Málaga', 'Olbia', 'Mykonos', 'Sion', 'Zurich']
   },
   nl: {
     close: 'Sluiten', send: 'Versturen…', retry: 'Opnieuw proberen', anywhere: 'Overal', allRoutes: 'Alle routes',
@@ -130,7 +133,9 @@ const STRINGS = {
     comboOut: 'HEEN', comboBack: 'TERUG', comboReserve: 'RESERVEER BEIDE ›', comboBadge: 'RETOUR', comboYourTrip: 'JE RETOUR',
     comboLead: '2 empty legs · {price} totaal · tot {n} passagiers', comboSubmit: 'Reserveer beide vluchten · {price}',
     returns1: 'retour', returnsN: 'retouren', noReturns: 'Geen retouren op deze route',
-    popularFrom: 'Amsterdam', popularTo: ['Londen', 'Nice', 'Ibiza', 'Cannes', 'Genève', 'Parijs']
+    popularFrom: 'Amsterdam', popularTo: ['Londen', 'Nice', 'Ibiza', 'Cannes', 'Genève', 'Parijs'],
+    fromCities: ['Amsterdam', 'Rotterdam', 'Antwerpen', 'Brussel'],
+    toCities: ['Nice', 'Cannes', 'Ibiza', 'Palma de Mallorca', 'Genève', 'Parijs', 'Milaan', 'Málaga', 'Olbia', 'Mykonos', 'Sion', 'Zürich']
   }
 };
 
