@@ -1143,3 +1143,32 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     });
   });
 })();
+
+/* ---------- empty legs page: the search and filters fold away behind one button on phones ---------- */
+(function(){
+  const box = document.getElementById('legsFilter');
+  if (!box) return;
+  const btn = box.querySelector('.filter-toggle'), hint = btn.querySelector('small');
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  // the button shows what is being searched for, so it is clear without opening it
+  function summary(){
+    const from = val('flFrom'), to = val('flTo'), date = val('flDate'), pax = document.getElementById('flPax');
+    const parts = [];
+    if (from || to) parts.push((from || t('anywhere')) + ' → ' + (to || t('anywhere')));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) parts.push(new Date(date + 'T00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }));
+    if (pax && pax.value) parts.push(pax.options[pax.selectedIndex].text);
+    hint.textContent = parts.length ? parts.join(' · ') : hint.dataset.hint;
+  }
+  btn.addEventListener('click', () => {
+    const open = !box.classList.contains('is-open');
+    // folding away: leave the field, so an open city or date list closes with it
+    if (!open && box.contains(document.activeElement)) document.activeElement.blur();
+    box.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  box.addEventListener('input', summary);
+  box.addEventListener('change', summary);
+  summary();
+  // filters handed over from the homepage search are filled in after this script: summarise again
+  setTimeout(summary, 0);
+})();
