@@ -794,7 +794,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   const LINK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
   // every flight has a share page next to the pages of its language (deal/<slug>.html) with its own
   // title, price and photo for WhatsApp and LinkedIn; it sends visitors on to the flight here
-  const dealLink = l => new URL('deal/' + l.slug + '.html', location.href).href;
+  const dealLink = l => new URL('deal/' + l.slug, location.href).href;
   const dealText = l => `${l.from} → ${l.to} · ${l.when} · ${l.price}${l.oldPrice ? ' (' + t('normally', { price: l.oldPrice }) + ')' : ''} · ${l.plane}`;
 
   function shareDeal(l, btn){
@@ -920,7 +920,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       // empty legs: show the results on the empty legs page with these filters
       const params = new URLSearchParams();
       ['from', 'to', 'date', 'pax'].forEach(k => { if (q[k]) params.set(k, q[k]); });
-      location.href = 'empty-legs.html' + (params.toString() ? '?' + params : '') + '#results';
+      location.href = 'empty-legs' + (params.toString() ? '?' + params : '') + '#results';
     });
   });
 
@@ -1021,7 +1021,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       fFrom.value = ''; fTo.value = ''; fDate.value = ''; fDate.type = 'text'; fPax.value = ''; fSort.value = 'date'; render();
     });
     if ($('flSwap')) $('flSwap').addEventListener('click', () => { [fFrom.value, fTo.value] = [fTo.value, fFrom.value]; render(); });
-    // filters handed over by the search on the homepage: empty-legs.html?from=…&to=…&date=…&pax=…
+    // filters handed over by the search on the homepage: empty-legs?from=…&to=…&date=…&pax=…
     const params = new URLSearchParams(location.search);
     if (params.get('from')) fFrom.value = params.get('from');
     if (params.get('to')) fTo.value = params.get('to');
