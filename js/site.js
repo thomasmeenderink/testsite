@@ -278,15 +278,29 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   function closeButton(){
     modal.querySelector('.req-close').addEventListener('click', () => modal.close());
   }
-  function showDone(title, text){
+  // Confirmation after a request or reservation: a thank-you, a summary of what was sent,
+  // what happens next, and the way out. o = { title, thanks, legend, rows: [[label, value]], next: [3 lines], link? }
+  function showDone(o){
     modal.innerHTML = `
       <div class="req-done">
-        <div class="tick">✓</div>
-        <h3 id="reqTitle">${esc(title)}</h3>
-        <p>${esc(text)}</p>
-        <button type="button" class="req-ok">${t('close')}</button>
+        <div class="done-head">
+          <button type="button" class="req-close" aria-label="${t('close')}">×</button>
+          <div class="done-tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+          <h3 id="reqTitle">${esc(o.title)}</h3>
+          <p>${esc(o.thanks)}</p>
+        </div>
+        <div class="done-body">
+          <span class="req-legend">${esc(o.legend)}</span>
+          <dl class="done-summary">${o.rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          <span class="req-legend">${t('doneNext')}</span>
+          <ol class="done-steps">${o.next.map((s, i) => `<li><b>${i + 1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
+          <div class="done-actions">
+            <button type="button" class="req-ok">${t('close')}</button>
+            ${o.link ? `<a href="${esc(o.link.href)}" class="done-link">${esc(o.link.text)}</a>` : ''}
+          </div>
+        </div>
       </div>`;
-    modal.querySelector('.req-ok').addEventListener('click', () => modal.close());
+    modal.querySelectorAll('.req-ok, .req-close').forEach(b => b.addEventListener('click', () => modal.close()));
   }
   function showError(f){
     const btn = f.querySelector('.req-submit'), note = f.querySelector('.req-note');
@@ -355,8 +369,17 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Naam': v('name'), 'E-mail': email,
         'Telefoon': v('phone') || '-', 'Opmerking': v('message') || '-',
         _replyto: email
-      }).then(() => showDone(t('requestSent'), t('requestDone', { route, trip, pax, email })))
-        .catch(() => showError(f));
+      }).then(() => {
+        const ret = f.elements.return.checked;
+        showDone({
+          title: t('requestSent'), thanks: t('doneThanksRequest', { name: v('name').split(' ')[0] }), legend: t('doneYourRequest'),
+          rows: [[t('dRoute'), route], [t('dTrip'), ret ? t('roundTrip') : t('oneWay')],
+                 [ret ? t('dOut') : t('dDeparture'), niceDate(v('date'))], [t('dBack'), ret ? niceDate(v('returnDate')) : ''],
+                 [t('dPax'), pax], [t('dEmail'), email]],
+          next: t('doneNextRequest'),
+          link: { href: ROOT + (LANG === 'en' ? 'en/' : '') + 'empty-legs', text: t('doneSeeLegs') }
+        });
+      }).catch(() => showError(f));
     });
     show(false);
     const firstEmpty = ['from', 'to', 'date', 'pax', 'name'].map(n => f.elements[n]).find(el => !el.value);
@@ -441,8 +464,11 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Telefoon': f.elements.phone.value.trim() || '-',
         'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
-      }).then(() => showDone(t('reservationSent'), t('reservationDone', { route, details, email })))
-        .catch(() => showError(f));
+      }).then(() => showDone({
+        title: t('reservationSent'), thanks: t('doneThanksReservation', { name: f.elements.name.value.trim().split(' ')[0] }), legend: t('doneYourReservation'),
+        rows: [[t('dRoute'), route], [t('dDeparture'), l.when], [t('dPlane'), l.plane], [t('dPax'), pax], [t('dPrice'), l.price], [t('dEmail'), email]],
+        next: t('doneNextReservation')
+      })).catch(() => showError(f));
     });
     show(false);
     f.elements.name.focus();
@@ -521,7 +547,6 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         return;
       }
       const route = a.from + ' ⇄ ' + a.to, pax = paxText(f.elements.pax.value);
-      const details = [t('comboOut') + ' ' + a.when, t('comboBack') + ' ' + b.when, pax, euro(price)].join(' · ');
       const email = f.elements.email.value.trim();
       const btn = f.querySelector('.req-submit');
       btn.disabled = true; btn.textContent = t('send');
@@ -534,8 +559,11 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Telefoon': f.elements.phone.value.trim() || '-',
         'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
-      }).then(() => showDone(t('reservationSent'), t('reservationDone', { route, details, email })))
-        .catch(() => showError(f));
+      }).then(() => showDone({
+        title: t('reservationSent'), thanks: t('doneThanksReservation', { name: f.elements.name.value.trim().split(' ')[0] }), legend: t('doneYourReservation'),
+        rows: [[t('dRoute'), route], [t('dOut'), a.when], [t('dBack'), b.when], [t('dPax'), pax], [t('dTotal'), euro(price)], [t('dEmail'), email]],
+        next: t('doneNextReservation')
+      })).catch(() => showError(f));
     });
     show(false);
     f.elements.name.focus();
