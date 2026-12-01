@@ -1082,6 +1082,10 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .trip-card{ padding: 28px 20px 24px; }
   .trip-card .trip-switch{ margin: 22px 0 18px; }
   .trip-card .tf-row > .sb-field{ padding: 13px 14px; }
+  /* keep the From and To text clear of the round swap button in the middle */
+  .trip-card .tf-row > .tf-from{ padding-right: 28px; }
+  .trip-card .tf-row > .tf-to{ padding-left: 28px; }
+  .trip-card .tf-row .trip-swap{ width: 32px; height: 32px; font-size: 0.85rem; }
 }
 @media (min-width: 901px){
   .hero-inner{ grid-template-columns: minmax(0, 1.2fr) minmax(380px, 1fr); gap: 48px; }
