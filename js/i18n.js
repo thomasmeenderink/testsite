@@ -11,7 +11,7 @@ const STRINGS = {
   en: {
     // general
     close: 'Close', send: 'Sending…', retry: 'Try again', anywhere: 'Anywhere', allRoutes: 'All routes',
-    sendFailed: 'Sending failed. Please try again or email us at {email}.',
+    sendFailed: 'Sending failed. Please try again or email us at {email}.', sendFailedTitle: 'Not sent yet',
     passenger: 'passenger', passengers: 'passengers', paxCount: '{n} {word}', upTo: 'Up to {n}',
     upToPax: 'up to {n} passengers', choose: 'Choose', pax12: '12+',
     // sign-up
@@ -85,7 +85,7 @@ const STRINGS = {
   },
   nl: {
     close: 'Sluiten', send: 'Versturen…', retry: 'Opnieuw proberen', anywhere: 'Overal', allRoutes: 'Alle routes',
-    sendFailed: 'Versturen is niet gelukt. Probeer het opnieuw of mail ons via {email}.',
+    sendFailed: 'Versturen is niet gelukt. Probeer het opnieuw of mail ons via {email}.', sendFailedTitle: 'Nog niet verstuurd',
     passenger: 'passagier', passengers: 'passagiers', paxCount: '{n} {word}', upTo: 'Tot {n}',
     upToPax: 'tot {n} passagiers', choose: 'Kies', pax12: '12+',
     signedUp: 'Aangemeld ✓',

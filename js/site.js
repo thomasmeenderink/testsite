@@ -2,11 +2,15 @@
 // to this address, which is also the one shown to visitors. After changing it, the first
 // submission triggers a one-time activation mail from FormSubmit to the new inbox.
 const CONTACT_EMAIL = 'info@dutchjet.nl';
+// Sent as plain form data, not JSON: that way the browser does not first ask FormSubmit for
+// permission (a separate round trip that can take FormSubmit half a minute). keepalive lets the
+// message go out even when the visitor closes the page right after the confirmation appears.
 function sendRequest(subject, fields){
   return fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields))
+    headers: { 'Accept': 'application/json' },
+    body: new URLSearchParams(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields)),
+    keepalive: true
   })
     .then(r => r.json())
     .then(d => { if (String(d.success) !== 'true') throw new Error(d.message || 'Versturen mislukt'); return d; });
@@ -302,11 +306,36 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       </div>`;
     modal.querySelectorAll('.req-ok, .req-close').forEach(b => b.addEventListener('click', () => modal.close()));
   }
-  function showError(f){
-    const btn = f.querySelector('.req-submit'), note = f.querySelector('.req-note');
-    btn.disabled = false; btn.textContent = t('retry');
-    note.classList.add('error');
-    note.textContent = t('sendFailed', { email: CONTACT_EMAIL });
+  // FormSubmit can take many seconds to answer, so the confirmation shows straight away and the
+  // message is sent in the background. If sending fails after all, the pop-up (opened again if the
+  // visitor already closed it) says so and offers to try again; a later success shows the confirmation.
+  function sendInBackground(subject, fields, done){
+    showDone(done);
+    const attempt = () => sendRequest(subject, fields)
+      .then(() => { if (modal.querySelector('.send-error')) showDone(done); })
+      .catch(() => showSendError(attempt));
+    attempt();
+  }
+  function showSendError(retry){
+    modal.innerHTML = `
+      <div class="req-done send-error">
+        <div class="done-head">
+          <button type="button" class="req-close" aria-label="${t('close')}">×</button>
+          <div class="done-tick is-error" aria-hidden="true">!</div>
+          <h3 id="reqTitle">${t('sendFailedTitle')}</h3>
+          <p>${esc(t('sendFailed', { email: CONTACT_EMAIL }))}</p>
+        </div>
+        <div class="done-body">
+          <div class="done-actions">
+            <button type="button" class="req-ok">${t('close')}</button>
+            <button type="button" class="req-retry">${t('retry')}</button>
+          </div>
+        </div>
+      </div>`;
+    modal.querySelectorAll('.req-ok, .req-close').forEach(b => b.addEventListener('click', () => modal.close()));
+    const again = modal.querySelector('.req-retry');
+    again.addEventListener('click', () => { again.disabled = true; again.textContent = t('send'); retry(); });
+    show(false);
   }
 
   /* ---------- pop-up: new flight request ---------- */
@@ -362,24 +391,20 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         ? t('roundTrip') + ' · ' + t('out') + ' ' + niceDate(v('date')) + ' · ' + t('back') + ' ' + niceDate(v('returnDate'))
         : t('oneWay') + ' · ' + niceDate(v('date'));
       const email = v('email');
-      const btn = f.querySelector('.req-submit');
-      btn.disabled = true; btn.textContent = t('send');
-      sendRequest('Nieuwe vluchtaanvraag: ' + route + ' (' + pax + ')', {
+      const ret = f.elements.return.checked;
+      sendInBackground('Nieuwe vluchtaanvraag: ' + route + ' (' + pax + ')', {
         'Soort': 'Nieuwe vlucht', 'Taal': LANG.toUpperCase(), 'Route': route, 'Reis': trip, 'Passagiers': pax,
         'Naam': v('name'), 'E-mail': email,
         'Telefoon': v('phone') || '-', 'Opmerking': v('message') || '-',
         _replyto: email
-      }).then(() => {
-        const ret = f.elements.return.checked;
-        showDone({
-          title: t('requestSent'), thanks: t('doneThanksRequest', { name: v('name').split(' ')[0] }), legend: t('doneYourRequest'),
-          rows: [[t('dRoute'), route], [t('dTrip'), ret ? t('roundTrip') : t('oneWay')],
-                 [ret ? t('dOut') : t('dDeparture'), niceDate(v('date'))], [t('dBack'), ret ? niceDate(v('returnDate')) : ''],
-                 [t('dPax'), pax], [t('dEmail'), email]],
-          next: t('doneNextRequest'),
-          link: { href: ROOT + (LANG === 'en' ? 'en/' : '') + 'empty-legs', text: t('doneSeeLegs') }
-        });
-      }).catch(() => showError(f));
+      }, {
+        title: t('requestSent'), thanks: t('doneThanksRequest', { name: v('name').split(' ')[0] }), legend: t('doneYourRequest'),
+        rows: [[t('dRoute'), route], [t('dTrip'), ret ? t('roundTrip') : t('oneWay')],
+               [ret ? t('dOut') : t('dDeparture'), niceDate(v('date'))], [t('dBack'), ret ? niceDate(v('returnDate')) : ''],
+               [t('dPax'), pax], [t('dEmail'), email]],
+        next: t('doneNextRequest'),
+        link: { href: ROOT + (LANG === 'en' ? 'en/' : '') + 'empty-legs', text: t('doneSeeLegs') }
+      });
     });
     show(false);
     const firstEmpty = ['from', 'to', 'date', 'pax', 'name'].map(n => f.elements[n]).find(el => !el.value);
@@ -456,19 +481,17 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       }
       const details = [l.when, l.plane, pax, l.price].join(' · ');
       const email = f.elements.email.value.trim();
-      const btn = f.querySelector('.req-submit');
-      btn.disabled = true; btn.textContent = t('send');
-      sendRequest('Empty leg reserveren: ' + route + ' (' + l.when + ')', {
+      sendInBackground('Empty leg reserveren: ' + route + ' (' + l.when + ')', {
         'Soort': 'Empty leg', 'Taal': LANG.toUpperCase(), 'Route': route, 'Details': details,
         'Naam': f.elements.name.value.trim(), 'E-mail': email,
         'Telefoon': f.elements.phone.value.trim() || '-',
         'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
-      }).then(() => showDone({
+      }, {
         title: t('reservationSent'), thanks: t('doneThanksReservation', { name: f.elements.name.value.trim().split(' ')[0] }), legend: t('doneYourReservation'),
         rows: [[t('dRoute'), route], [t('dDeparture'), l.when], [t('dPlane'), l.plane], [t('dPax'), pax], [t('dPrice'), l.price], [t('dEmail'), email]],
         next: t('doneNextReservation')
-      })).catch(() => showError(f));
+      });
     });
     show(false);
     f.elements.name.focus();
@@ -548,9 +571,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       }
       const route = a.from + ' ⇄ ' + a.to, pax = paxText(f.elements.pax.value);
       const email = f.elements.email.value.trim();
-      const btn = f.querySelector('.req-submit');
-      btn.disabled = true; btn.textContent = t('send');
-      sendRequest('Retour empty legs reserveren: ' + route, {
+      sendInBackground('Retour empty legs reserveren: ' + route, {
         'Soort': 'Retour (2 empty legs)', 'Taal': LANG.toUpperCase(), 'Route': route,
         'Heen': a.from + ' → ' + a.to + ' · ' + a.when + ' · ' + a.price,
         'Terug': b.from + ' → ' + b.to + ' · ' + b.when + ' · ' + b.price,
@@ -559,11 +580,11 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
         'Telefoon': f.elements.phone.value.trim() || '-',
         'Opmerking': f.elements.message.value.trim() || '-',
         _replyto: email
-      }).then(() => showDone({
+      }, {
         title: t('reservationSent'), thanks: t('doneThanksReservation', { name: f.elements.name.value.trim().split(' ')[0] }), legend: t('doneYourReservation'),
         rows: [[t('dRoute'), route], [t('dOut'), a.when], [t('dBack'), b.when], [t('dPax'), pax], [t('dTotal'), euro(price)], [t('dEmail'), email]],
         next: t('doneNextReservation')
-      })).catch(() => showError(f));
+      });
     });
     show(false);
     f.elements.name.focus();
@@ -1076,19 +1097,26 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     if (!form.reportValidity()) return;
     const v = n => form.elements[n].value.trim();
     const btn = form.querySelector('.req-submit'), note = form.querySelector('.req-note');
-    btn.disabled = true; btn.textContent = t('send');
+    // the thank-you shows straight away (FormSubmit can be slow to answer); the filled-in form
+    // stays hidden underneath, so it comes back with an error note if sending fails after all
+    const fieldsShown = [...form.children];
+    fieldsShown.forEach(el => { el.hidden = true; });
+    const done = document.createElement('div');
+    done.className = 'form-done';
+    done.innerHTML = `
+      <div class="tick">✓</div>
+      <h3>${t('messageSent')}</h3>
+      <p>${esc(t('thanks', { name: v('name'), email: v('email') }))}</p>`;
+    form.appendChild(done);
     sendRequest('Contactformulier: ' + v('topic') + ' (' + v('name') + ')', {
       'Soort': 'Contactformulier', 'Taal': LANG.toUpperCase(), 'Onderwerp': v('topic'),
       'Naam': v('name'), 'E-mail': v('email'), 'Telefoon': v('phone') || '-',
       'Bericht': v('message'), _replyto: v('email')
     }).then(() => {
-      form.innerHTML = `
-        <div class="form-done">
-          <div class="tick">✓</div>
-          <h3>${t('messageSent')}</h3>
-          <p>${esc(t('thanks', { name: v('name'), email: v('email') }))}</p>
-        </div>`;
+      fieldsShown.forEach(el => el.remove());
     }).catch(() => {
+      done.remove();
+      fieldsShown.forEach(el => { el.hidden = false; });
       btn.disabled = false; btn.textContent = t('retry');
       note.classList.add('error');
       note.textContent = t('sendFailed', { email: CONTACT_EMAIL });
