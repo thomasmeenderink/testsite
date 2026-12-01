@@ -263,10 +263,17 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   /* ---------- city suggestions ---------- */
   const POPULAR_FROM = t('popularFrom');
   const POPULAR_TO = t('popularTo');
-  let cityList = $('cityList');
-  if (!cityList) { cityList = document.createElement('datalist'); cityList.id = 'cityList'; document.body.appendChild(cityList); }
-  const cities = [...new Set([POPULAR_FROM, ...POPULAR_TO, ...legs.flatMap(l => [l.from, l.to])])].sort((a, b) => a.localeCompare(b, LOCALE));
-  cityList.innerHTML = cities.map(c => `<option value="${esc(c)}">`).join('');
+  // From: Dutch and Belgian airports first, then the destinations (for the way back).
+  // To: the popular destinations first, then the Dutch and Belgian airports.
+  // The lists keep this order; the dropdown only moves cities that start with the typed text to the top.
+  const FROM_CITIES = t('fromCities'), TO_CITIES = t('toCities');
+  const fillCities = (id, cities) => {
+    let list = $(id);
+    if (!list) { list = document.createElement('datalist'); list.id = id; document.body.appendChild(list); }
+    list.innerHTML = [...new Set(cities)].map(c => `<option value="${esc(c)}">`).join('');
+  };
+  fillCities('cityFromList', [...FROM_CITIES, ...TO_CITIES]);
+  fillCities('cityToList', [...TO_CITIES, ...FROM_CITIES]);
 
   function closeButton(){
     modal.querySelector('.req-close').addEventListener('click', () => modal.close());
@@ -304,8 +311,8 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
       <form class="req-body" novalidate>
         <span class="req-legend">${t('yourTrip')}</span>
         <div class="req-fields">
-          <label>${t('fFrom')}<input name="from" required list="cityList" placeholder="${t('phFrom')}" value="${esc(q.from || '')}"></label>
-          <label>${t('fTo')}<input name="to" required list="cityList" placeholder="${t('phTo')}" value="${esc(q.to || '')}"></label>
+          <label>${t('fFrom')}<input name="from" required list="cityFromList" placeholder="${t('phFrom')}" value="${esc(q.from || '')}"></label>
+          <label>${t('fTo')}<input name="to" required list="cityToList" placeholder="${t('phTo')}" value="${esc(q.to || '')}"></label>
           <label>${t('fDeparture')}<input name="date" type="date" required min="${today}" value="${esc(q.date || '')}"></label>
           <label>${t('fPax')}<select name="pax" required><option value="">${t('choose')}</option>${paxOptions(q.pax || '')}</select></label>
           <label class="req-check full"><input type="checkbox" name="return" ${q.returnDate ? 'checked' : ''}> ${t('wantReturn')}</label>
