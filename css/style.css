@@ -487,6 +487,9 @@ html:has(.req-modal[open]){ overflow: hidden; }
 .req-modal .done-actions .req-ok:hover{ background: #2b4157; }
 .done-link{ color: var(--accent); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
 .done-link:hover{ text-decoration: underline; }
+.done-tick.is-error{ background: #c0392b; box-shadow: 0 0 0 8px rgba(192,57,43,0.2); color: var(--white); font-size: 1.9rem; font-weight: 700; }
+.req-modal .done-actions .req-retry{ background: var(--accent); padding: 13px 28px; }
+.req-modal .done-actions .req-retry:hover{ background: var(--accent-hover); }
 @media (max-width: 560px){
   .done-head{ padding: 32px 20px 24px; }
   .done-body{ padding: 20px; }
