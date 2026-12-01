@@ -1456,3 +1456,38 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 .footer-social a:hover{ border-color: var(--accent); color: var(--accent); background: rgba(240,108,37,0.08); }
 .footer-social svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .footer-social .ig-dot{ fill: currentColor; stroke: none; }
+
+/* phones and tablets: the figures (hero-stats) move below the request form on the homepage and
+   the charter page. The text column is "opened up" (display: contents) so its parts can be
+   ordered together with the form; the column itself has no gap, so the spacing stays the same. */
+@media (max-width: 900px){
+  .hero-inner, .page-hero-inner.split{ display:flex; flex-direction:column; align-items:stretch; gap: 0; }
+  .hero-inner > div:first-child, .page-hero-inner.split > div:first-child{ display: contents; }
+  .hero-inner > .trip-card, .page-hero-inner.split > .trip-card{ order: 1; margin-top: 40px; }
+  .hero-inner .hero-stats, .page-hero-inner.split .hero-stats{ order: 2; margin-top: 36px; }
+}
+
+/* empty legs page: on phones the search and filters fold away behind one button */
+.filter-toggle{ display:none; }
+@media (max-width: 900px){
+  .filter-toggle{
+    display:flex; align-items:center; gap: 14px; width: 100%; text-align:left; cursor:pointer;
+    background: var(--white); color: var(--navy); border: 1px solid var(--panel-line); border-radius: 16px;
+    padding: 14px 16px; font-family:'Inter', sans-serif; letter-spacing: 0;
+    box-shadow: 0 1px 2px rgba(30,46,61,0.06), 0 10px 28px rgba(30,46,61,0.07);
+  }
+  .filter-toggle:hover{ background: var(--white); }
+  .filter-toggle .ft-icon{
+    flex: 0 0 40px; height: 40px; border-radius: 50%; display:flex; align-items:center; justify-content:center;
+    background: rgba(240,108,37,0.12); color: var(--accent);
+  }
+  .filter-toggle svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .filter-toggle .ft-text{ flex: 1; min-width: 0; display:flex; flex-direction:column; gap: 2px; }
+  .filter-toggle strong{ font-size: 0.95rem; }
+  .filter-toggle small{ color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; }
+  .filter-toggle .ft-chev{ flex: 0 0 auto; color: var(--text-dim); transition: transform .2s ease; }
+  .filter-toggle[aria-expanded="true"] .ft-chev{ transform: rotate(180deg); }
+  .filter-toggle[aria-expanded="true"]{ border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
+  .legs-filter:not(.is-open) .legs-bar{ display:none; }
+  .legs-filter.is-open .legs-bar{ border-top-left-radius: 0; border-top-right-radius: 0; margin-top: -1px; }
+}
