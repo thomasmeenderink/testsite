@@ -433,6 +433,8 @@ html:has(.req-modal[open]){ overflow: hidden; }
 .req-empty strong{ display:block; color: var(--navy); margin-bottom: 2px; }
 .req-fields{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .req-fields label{ display:flex; flex-direction:column; gap: 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; }
+.req-star{ display:none; color: var(--accent); margin-left: 3px; letter-spacing: 0; }
+.req-fields label:has(:required) .req-star{ display:inline; }
 .req-fields .full{ grid-column: 1 / -1; }
 .req-fields input, .req-fields textarea{
   width: 100%; min-width: 0; background: var(--white); color: var(--navy);

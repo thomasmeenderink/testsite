@@ -76,7 +76,7 @@
     btn.innerHTML = '<span class="dd-value"></span>' + CHEVRON;
     sel.after(btn);
 
-    const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').trim();
+    const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').replace('*', '').trim();  // without the "required" star
     function refresh(){
       const o = sel.options[sel.selectedIndex];
       btn.querySelector('.dd-value').textContent = o ? o.textContent : '';
@@ -254,7 +254,7 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span class="dd-value"></span>' + CAL;
     input.after(btn);
-    const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').trim();
+    const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').replace('*', '').trim();  // without the "required" star
 
     function refresh(){
       const d = dateOf(inputValue.get.call(input));

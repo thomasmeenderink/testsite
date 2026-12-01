@@ -16,6 +16,26 @@ function sendRequest(subject, fields){
     .then(d => { if (String(d.success) !== 'true') throw new Error(d.message || 'Versturen mislukt'); return d; });
 }
 
+// Required fields get an orange * after their label ("NAAM *"). Every form label gets the star;
+// CSS shows it only while the field inside is required, so a field that becomes required later
+// (the return date once "return flight" is ticked) gets its star by itself. Forms in pop-ups are
+// built later, so new content is watched too.
+function markRequired(root){
+  root.querySelectorAll('.req-fields label').forEach(label => {
+    if (label.querySelector('.lbl')) return;
+    const text = [...label.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!text || !label.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea')) return;
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = text.textContent.trim();
+    lbl.insertAdjacentHTML('beforeend', '<span class="req-star" aria-hidden="true">*</span>');
+    text.replaceWith(lbl);
+  });
+}
+markRequired(document);
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) markRequired(n.parentNode || n); })))
+  .observe(document.body, { childList: true, subtree: true });
+
 // Invite link of the DutchJet WhatsApp community: floating button on every page and a footer link.
 const WHATSAPP_COMMUNITY = 'https://chat.whatsapp.com/F7fUqCvoH8E4xoSmTZHpea';
 const WHATSAPP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.4 17.1L2 22l5-1.3A11 11 0 0 0 20.5 3.5zm-8.5 17a9 9 0 0 1-4.6-1.3l-.3-.2-3 .8.8-2.9-.2-.3A9 9 0 1 1 12 20.5zm5-6.7c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.2c-.3-.5.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.6-.7 1.8-1.3s.2-1.2.2-1.3-.2-.2-.5-.3z" fill="currentColor" stroke="none"/></svg>';
