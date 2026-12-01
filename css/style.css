@@ -1414,3 +1414,28 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   .dt-gallery .super-deal b{ font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce){ .super-deal{ transition: none; } }
+
+/* Instagram: icon in the footer and the "follow us" block on the homepage */
+.footer-social{ display:flex; gap: 10px; margin-top: 20px; }
+.footer-social a{
+  display:inline-flex; align-items:center; justify-content:center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25); color: var(--white); transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.footer-social a:hover{ border-color: var(--accent); color: var(--accent); background: rgba(240,108,37,0.08); }
+.footer-social svg, .insta-tile svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.footer-social .ig-dot, .insta-tile .ig-dot{ fill: currentColor; stroke: none; }
+
+.insta{ background: var(--navy); }
+.insta .section-title{ color: var(--white); }
+.insta .section-lead{ color: rgba(255,255,255,0.75); }
+.insta-head{ display:flex; align-items:flex-end; justify-content:space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+.insta-grid{ display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.insta-tile{ position:relative; display:block; aspect-ratio: 1; border-radius: 12px; overflow:hidden; background: rgba(255,255,255,0.06); }
+.insta-tile img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .5s ease; }
+.insta-tile svg{ position:absolute; right: 10px; top: 10px; width: 22px; height: 22px; color: var(--white); filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
+.insta-tile::after{ content:''; position:absolute; inset:0; background: rgba(30,46,61,0); transition: background .2s ease; }
+.insta-tile:hover img{ transform: scale(1.06); }
+.insta-tile:hover::after{ background: rgba(30,46,61,0.25); }
+@media (max-width: 900px){ .insta-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px){ .insta-grid{ gap: 8px; } .insta-tile{ border-radius: 8px; } .insta-tile svg{ width: 18px; height: 18px; right: 7px; top: 7px; } }
+@media (prefers-reduced-motion: reduce){ .insta-tile img{ transition: none; } .insta-tile:hover img{ transform: none; } }
