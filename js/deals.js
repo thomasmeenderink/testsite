@@ -16,7 +16,8 @@
      images      photos; the first is shown on the card
    superDeal: true   optional: puts the orange "SUPER DEAL" sticker on the card and the pop-up
 
-   Flights that have left are hidden by themselves; remove them here whenever convenient.
+   Flights are hidden by themselves 2 hours before departure (BOOKING_CLOSES_HOURS below);
+   remove them here whenever convenient.
    ===================================================================== */
 
 // Airports: position for the route map, and the city and region as shown on the site.
@@ -71,14 +72,17 @@ function whenText(d, date){
   if (d.window) return s + ' · ' + t('window', { a: d.window[0], b: d.window[1] });
   return d.time ? s + ' · ' + d.time : s;
 }
-// A flight disappears from the site by itself once it has left: at its departure time,
-// at the end of its time window, or at the end of the day when no time is given.
+// A flight disappears from the site by itself BOOKING_CLOSES_HOURS before it leaves: before its
+// departure time, before the start of its time window (it may leave that early), or before the
+// end of the day when no time is given.
+const BOOKING_CLOSES_HOURS = 2;
 function departsAt(d){
-  const at = dealDate(d), hm = (d.window ? d.window[1] : d.time || '23:59').split(':').map(Number);
+  const at = dealDate(d), hm = (d.window ? d.window[0] : d.time || '23:59').split(':').map(Number);
   at.setHours(hm[0], hm[1]);
   return at;
 }
-const LEGS = DEALS.filter(d => departsAt(d) > new Date()).map((d, i) => {
+const bookableUntil = d => new Date(departsAt(d).getTime() - BOOKING_CLOSES_HOURS * 3600 * 1000);
+const LEGS = DEALS.filter(d => bookableUntil(d) > new Date()).map((d, i) => {
   const A = AIRPORTS[d.from] || {}, B = AIRPORTS[d.to] || {};
   const date = dealDate(d);
   const name = (ap, code) => (ap.city && ap.city[LANG]) || code;
