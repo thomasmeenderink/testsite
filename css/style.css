@@ -687,6 +687,8 @@ footer ul a:hover, .footer-bottom a:hover{ color: var(--accent); }
   .cta-band .btn{ width: 100%; justify-content: center; }
 }
 .cta-band p{ color: rgba(255,255,255,0.75); margin-top: 8px; max-width: 52ch; }
+/* the block follows a white section: no extra white above it, so the space above equals the space below */
+section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 .btn-row{ display:flex; gap: 12px; flex-wrap: wrap; }
 .btn{
   display:inline-flex; align-items:center; gap: 8px; text-decoration:none; cursor:pointer;
