@@ -141,7 +141,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   a.href = a.href.split(/[?#]/)[0] + location.search + (location.hash.startsWith('#deal=') ? location.hash : '');
 }));
 
-(function(){
+DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up list)
   const track = document.getElementById('dealsTrack');
   const prevBtn = document.getElementById('dealsPrev');
   const nextBtn = document.getElementById('dealsNext');
@@ -242,7 +242,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   });
 
   buildDots();
-})();
+});
 
 /* =====================================================================
    Requests: new-flight pop-up, empty-leg pop-up, detail pop-up, search bar,
@@ -250,7 +250,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
    elements exist, so the same file works on every page and in both languages.
    Texts come from js/i18n.js (t), flights from js/deals.js (LEGS).
    ===================================================================== */
-(function(){
+DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up list)
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today = new Date().toISOString().slice(0, 10);
@@ -1105,7 +1105,7 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
     if (params.get('pax') && [...fPax.options].some(o => o.value === params.get('pax'))) fPax.value = params.get('pax');
     render();
   }
-})();
+});
 
 /* ---------- contact page form ---------- */
 (function(){
@@ -1170,5 +1170,5 @@ document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('cli
   box.addEventListener('change', summary);
   summary();
   // filters handed over from the homepage search are filled in after this script: summarise again
-  setTimeout(summary, 0);
+  DEALS_READY.then(() => setTimeout(summary, 0));
 })();

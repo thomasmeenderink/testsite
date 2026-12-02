@@ -139,8 +139,8 @@ if (/\/deal\/[\w-]+(\.html)?$/.test(location.pathname)) {
 document.querySelector('.nf-top').addEventListener('click', function(e){ e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 </script>
 <script src="js/i18n.js?v=c44d88ae"></script>
-<script src="js/deals.js?v=46190428"></script>
-<script src="js/site.js?v=26a7ba50"></script>
+<script src="js/deals.js?v=3e9d7e69"></script>
+<script src="js/site.js?v=576bd607"></script>
 <script src="js/dropdowns.js?v=de03790e"></script>
 <script>
 // the departure board: every letter flips a few times before it settles, like a real split-flap board
@@ -166,12 +166,19 @@ document.querySelector('.nf-top').addEventListener('click', function(e){ e.preve
   });
 })();
 // the flights that are online now, so a dead end still leads somewhere
-(function(){
-  var legs = typeof LEGS !== 'undefined' ? LEGS.slice().sort(function(a, b){ return a.date - b.date; }).slice(0, 3) : [];
+DEALS_READY.then(function(){
+  // a share link of a flight added in the Google Sheet has no share page of its own:
+  // when that flight is still online, open it on the empty legs page instead
+  var m = /\/deal\/([\w-]+?)(\.html)?$/.exec(location.pathname);
+  if (m && LEGS.some(function(l){ return l.slug === m[1]; })) {
+    location.replace((document.documentElement.lang === 'en' ? 'en/' : '') + 'empty-legs#deal=' + m[1]);
+    return;
+  }
+  var legs = LEGS.slice().sort(function(a, b){ return a.date - b.date; }).slice(0, 3);
   if (!legs.length) return;
   document.getElementById('nfGrid').innerHTML = legs.map(function(d){ return dealCardHtml(d, d.index); }).join('');
   document.getElementById('nfDeals').hidden = false;
-})();
+});
 </script>
 </body>
 </html>
