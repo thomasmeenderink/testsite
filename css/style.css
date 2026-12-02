@@ -667,12 +667,25 @@ footer ul a:hover, .footer-bottom a:hover{ color: var(--accent); }
 .card .card-num{ font-family:'Playfair Display', serif; font-style: italic; color: var(--accent); font-size: 2.6rem; line-height: 1; margin-bottom: 14px; }
 
 /* call to action band */
+/* the closing block at the bottom of the empty legs, charter and about pages: text left and buttons
+   right on wide screens, buttons under the text below 1000px, full-width buttons on phones */
 .cta-band{
-  display:flex; justify-content:space-between; align-items:center; gap: 28px; flex-wrap: wrap;
+  display:grid; grid-template-columns: minmax(0, 1fr) auto; align-items:center; gap: 28px 48px;
   background: var(--navy); color: var(--white); border-radius: 20px; padding: 44px 6%;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 12px, transparent 12px 24px);
 }
-.cta-band h2{ font-family:'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); max-width: 22ch; }
-.cta-band h2 em{ font-style: italic; color: var(--accent); }
+.cta-band h2{ font-family:'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.cta-band h2 em{ font-style: italic; color: var(--accent); white-space: nowrap; }
+.cta-band .btn-row{ justify-content: flex-end; }
+@media (max-width: 1000px){
+  .cta-band{ grid-template-columns: minmax(0, 1fr); }
+  .cta-band .btn-row{ justify-content: flex-start; }
+}
+@media (max-width: 560px){
+  .cta-band{ padding: 32px 22px; border-radius: 16px; }
+  .cta-band .btn-row{ flex-direction: column-reverse; }
+  .cta-band .btn{ width: 100%; justify-content: center; }
+}
 .cta-band p{ color: rgba(255,255,255,0.75); margin-top: 8px; max-width: 52ch; }
 .btn-row{ display:flex; gap: 12px; flex-wrap: wrap; }
 .btn{
