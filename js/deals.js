@@ -1,7 +1,14 @@
 /* =====================================================================
-   Empty legs. Edit the flights here; the homepage carousel, the
-   "All empty legs" page and every pop-up update by themselves, in
-   English and in Dutch.
+   Empty legs.
+
+   The flights and airports come from the DutchJet Google Sheet (tabs "Website" and
+   "Vliegvelden", published as CSV, see SHEET below): change a flight there and the site
+   follows within a few minutes. The lists in this file are the back-up: they are used
+   when the sheet cannot be read (no connection, Google down, the sheet unpublished).
+   Everything that shows flights waits for DEALS_READY.
+
+   The homepage carousel, the "All empty legs" page and every pop-up update by
+   themselves, in English and in Dutch.
 
    A flight:
      from / to   airport code from AIRPORTS below
@@ -82,7 +89,9 @@ function departsAt(d){
   return at;
 }
 const bookableUntil = d => new Date(departsAt(d).getTime() - BOOKING_CLOSES_HOURS * 3600 * 1000);
-const LEGS = DEALS.filter(d => bookableUntil(d) > new Date()).map((d, i) => {
+// a photo is a file in images/ (as in the lists below) or a full https:// link (allowed in the sheet)
+const photoSrc = src => /^https?:\/\//i.test(src) ? src : ROOT + src;
+const buildLegs = list => list.filter(d => bookableUntil(d) > new Date()).map((d, i) => {
   const A = AIRPORTS[d.from] || {}, B = AIRPORTS[d.to] || {};
   const date = dealDate(d);
   const name = (ap, code) => (ap.city && ap.city[LANG]) || code;
@@ -104,11 +113,86 @@ const LEGS = DEALS.filter(d => bookableUntil(d) > new Date()).map((d, i) => {
     duration: d.duration || '',
     priceNum: d.price, price: euro(d.price),
     oldNum: d.oldPrice || 0, oldPrice: d.oldPrice ? euro(d.oldPrice) : '',
-    images: (d.images || []).map(src => ROOT + src),
-    img: ROOT + ((d.images || [])[0] || ''), imgClass: d.imgClass || '',
+    images: (d.images || []).map(photoSrc),
+    img: photoSrc((d.images || [])[0] || ''), imgClass: d.imgClass || '',
     superDeal: !!d.superDeal
   };
 });
+// the flights on the site: the back-up list until the sheet has been read
+let LEGS = buildLegs(DEALS);
+
+/* ---------- the Google Sheet ---------- */
+const SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSGPx9Y-srCtwBNyIEEzn4kJOB4ZsHVYLxDGTfauwO9TV2RZWoFlM_on1qow5bAvFk9lS3K_Z7foXOV/pub?single=true&output=csv&gid=';
+const SHEET_FLIGHTS = SHEET + '195951321';   // tab "Website"
+const SHEET_AIRPORTS = SHEET + '223273187';  // tab "Vliegvelden"
+const SHEET_TIMEOUT_MS = 4000;               // longer than this: show the back-up list
+
+// CSV as Google writes it: commas, quotes around values that contain commas, quotes or line breaks
+function parseCsv(text){
+  const rows = []; let row = [], val = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { val += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else val += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(val); val = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(val); rows.push(row); row = []; val = ''; }
+    else val += c;
+  }
+  if (val !== '' || row.length) { row.push(val); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(v => v.trim() !== '')).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+}
+function fetchCsv(url){
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timer;
+  // give up after SHEET_TIMEOUT_MS even if the connection never answers
+  const late = new Promise((_, reject) => { timer = setTimeout(() => { if (ctrl) ctrl.abort(); reject(new Error('sheet timeout')); }, SHEET_TIMEOUT_MS); });
+  const read = fetch(url, ctrl ? { signal: ctrl.signal } : {})
+    .then(r => { if (!r.ok) throw new Error('sheet ' + r.status); return r.text(); })
+    .then(text => { if (/^\s*</.test(text)) throw new Error('sheet tab not published'); return parseCsv(text); });
+  return Promise.race([read, late]).finally(() => clearTimeout(timer));
+}
+// sheet rows -> the same shape as the DEALS list above
+const CLASS_KEYS = { 'light jet': 'light', 'light': 'light', 'midsize': 'midsize', 'super-midsize': 'super-midsize', 'heavy jet': 'heavy', 'heavy': 'heavy' };
+const isYes = v => /^(ja|yes|y|true|x|1)$/i.test(v || '');
+const wholeEuros = v => { const n = parseInt(String(v || '').replace(/[.,]\d{1,2}\s*$/, '').replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; };
+const hhmm = v => (/^(\d{1,2}):(\d{2})/.exec(v || '') || []).slice(1).map((p, i) => i ? p : p.padStart(2, '0')).join(':');
+function sheetAirports(rows){
+  rows.forEach(r => {
+    const code = (r['Code'] || '').toUpperCase(); if (!code) return;
+    const old = AIRPORTS[code] || {};
+    const lat = parseFloat((r['Breedtegraad'] || '').replace(',', '.')), lng = parseFloat((r['Lengtegraad'] || '').replace(',', '.'));
+    AIRPORTS[code] = {
+      pos: isFinite(lat) && isFinite(lng) ? [lat, lng] : (old.pos || null),
+      city: { nl: r['Stad (NL)'] || (old.city || {}).nl || code, en: r['Stad (EN)'] || (old.city || {}).en || r['Stad (NL)'] || code },
+      region: { nl: r['Regio (NL)'] || (old.region || {}).nl || '', en: r['Regio (EN)'] || (old.region || {}).en || r['Regio (NL)'] || '' }
+    };
+  });
+}
+function sheetFlights(rows){
+  if (rows.length && !('Van' in rows[0] && 'Prijs' in rows[0])) throw new Error('sheet columns changed');
+  return rows.filter(r => isYes(r['Tonen']) && r['Van'] && r['Naar'] && /^\d{4}-\d{2}-\d{2}$/.test(r['Datum'] || '') && wholeEuros(r['Prijs']))
+    .map(r => {
+      const from = hhmm(r['Tijdvak van']), to = hhmm(r['Tijdvak tot']), time = hhmm(r['Vertrektijd']);
+      const photos = (r["Foto's"] || '').split(/[,\n]+/).map(s => s.trim()).filter(Boolean)
+        .map(p => /^https?:\/\//i.test(p) ? p : 'images/' + p.replace(/^\/?(images\/)?/, ''));
+      return {
+        from: r['Van'].toUpperCase(), to: r['Naar'].toUpperCase(), date: r['Datum'],
+        time: time && !(from && to) ? time : undefined, window: from && to ? [from, to] : undefined,
+        plane: r['Type'] || '', class: CLASS_KEYS[(r['Klasse'] || '').toLowerCase()] || (r['Klasse'] || '').toLowerCase(),
+        seats: parseInt(r['Max passagiers'], 10) || 0, duration: r['Vluchtduur'] || '',
+        oldPrice: wholeEuros(r['Normale prijs']) || undefined, price: wholeEuros(r['Prijs']),
+        images: photos, superDeal: isYes(r['Super deal'])
+      };
+    });
+}
+// Everything that shows flights runs after this: with the sheet's flights, or with the back-up list.
+const DEALS_READY = Promise.all([fetchCsv(SHEET_FLIGHTS), fetchCsv(SHEET_AIRPORTS).catch(() => [])])
+  .then(([flights, airports]) => { sheetAirports(airports); LEGS = buildLegs(sheetFlights(flights)); })
+  .catch(err => { if (window.console) console.warn('DutchJet: Google Sheet not read, showing the flights from js/deals.js.', err); });
 
 // the "SUPER DEAL" sticker (same wording in both languages)
 const SUPER_DEAL_HTML = '<span class="super-deal" aria-hidden="true"><b>SUPER</b><b>DEAL</b></span>';
@@ -180,8 +264,8 @@ document.addEventListener('keydown', e => {
 
 // Fill every container that asks for deals: <div data-deals="carousel"> on the homepage.
 // The first flight to leave comes first.
-document.querySelectorAll('[data-deals="carousel"]').forEach(el => {
+DEALS_READY.then(() => document.querySelectorAll('[data-deals="carousel"]').forEach(el => {
   // no flights at the moment: hide the whole block instead of an empty row
   if (!LEGS.length) { const section = el.closest('section'); if (section) section.hidden = true; return; }
   el.innerHTML = LEGS.slice().sort((a, b) => a.date - b.date).map(d => dealCardHtml(d, d.index)).join('');
-});
+}));
