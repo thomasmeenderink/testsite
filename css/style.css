@@ -625,6 +625,10 @@ footer ul a:hover, .footer-bottom a:hover{ color: var(--accent); }
   position: relative; overflow: hidden; background: var(--navy);
   padding: 96px 6vw 80px;
 }
+/* every page header (empty legs, about, faq, contact) the same height, whatever the length of its text */
+.page-hero{ min-height: 440px; }
+@media (max-width: 900px){ .page-hero{ min-height: 360px; } }
+@media (max-width: 560px){ .page-hero{ min-height: 420px; } }
 .page-hero > .page-hero-bg{ position:absolute; inset:0; width:100%; max-width:none; height:100%; margin:0; object-fit:cover; }
 .page-hero::before{
   content:''; position:absolute; inset:0; z-index:1;
