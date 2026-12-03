@@ -906,6 +906,8 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 
 /* photo in the detail pop-up can be opened large */
 .dt-gallery img.dt-photo{ cursor: zoom-in; }
+/* swiping sideways through the photos is handled in js/site.js; up and down still scrolls */
+.dt-gallery, .lb-stage{ touch-action: pan-y; }
 .dt-gallery::before{
   content:'⤢  Enlarge'; position:absolute; right: 16px; top: 18px; z-index: 2;
   background: rgba(30,46,61,0.75); color: var(--white); font-size: 0.75rem; font-weight: 600;
