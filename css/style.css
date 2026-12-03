@@ -680,7 +680,6 @@ footer ul a:hover, .footer-bottom a:hover{ color: var(--accent); }
 .cta-band{
   display:grid; grid-template-columns: minmax(0, 1fr) auto; align-items:center; gap: 28px 48px;
   background: var(--navy); color: var(--white); border-radius: 20px; padding: 44px 6%;
-  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 12px, transparent 12px 24px);
 }
 .cta-band h2{ font-family:'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .cta-band h2 em{ font-style: italic; color: var(--accent); white-space: nowrap; }
