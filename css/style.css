@@ -236,8 +236,14 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 @media (max-width: 1000px){ .deals-grid .deal-card{ flex-basis: calc((100% - 24px) / 2); } }
 @media (max-width: 640px){
   .deals-grid .deal-card{ flex-basis: 85%; }
-  /* phones show one card at a time: each card keeps its own height, no empty space under the route */
-  .deals-grid{ align-items: flex-start; }
+  /* phones: the cards stay the same height, but the spare room goes above the button
+     instead of under the route (one card is seen at a time, so the rows need not line up) */
+  .deals-grid .deal-when{ margin-top: 0; }
+  .deals-grid .deal-actions{ margin-top: auto; }
+  /* the empty legs page lists the cards under each other on phones: all equally tall too */
+  .legs-grid{ grid-auto-rows: 1fr; }
+  .legs-grid .deal-when{ margin-top: 0; }
+  .legs-grid .deal-actions{ margin-top: auto; }
 }
 .deal-card{
   background: var(--white); border-radius: 14px; overflow:hidden;
