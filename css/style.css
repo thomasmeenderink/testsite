@@ -1548,6 +1548,7 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 .card-photo{ height: 150px; margin: 14px 14px 0; border-radius: 10px; overflow: hidden; }
 .adv-top .card-photo{ height: 210px; }
 .card-photo img{ width: 100%; height: 100%; object-fit: cover; display: block; }
-@media (max-width: 640px){ .card-photo{ height: 120px; } .adv-top .card-photo{ height: 210px; } }
+/* phones and small tablets: the cards are stacked in one column, so every photo gets the same height */
+@media (max-width: 800px){ .card-photo, .adv-top .card-photo{ height: 200px; } }
 /* the suitcases sit at the bottom of this photo: keep them in view */
 .card-photo img[src*="voordeel-bagage"]{ object-position: 50% 82%; }
