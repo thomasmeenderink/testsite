@@ -674,6 +674,19 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
 
   /* ---------- photo viewer: one photo large, on top of the detail pop-up ---------- */
   let lightbox;
+  // Swipe left or right with a finger to go to the next or previous photo. A sideways swipe
+  // does not also count as a tap (which would open the large photo viewer); up and down
+  // still scrolls the page.
+  function onSwipe(el, go){
+    let x = null, y = null, swiped = false;
+    el.addEventListener('touchstart', e => { const p = e.touches[0]; x = p.clientX; y = p.clientY; swiped = false; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (x === null) return;
+      const p = e.changedTouches[0], dx = p.clientX - x, dy = p.clientY - y; x = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; go(dx < 0 ? 1 : -1); }
+    }, { passive: true });
+    el.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); swiped = false; } }, true);
+  }
   function openLightbox(images, start, title){
     if (!lightbox) {
       lightbox = document.createElement('dialog');
@@ -702,6 +715,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     if (images.length > 1) {
       lightbox.querySelector('.lb-nav.prev').addEventListener('click', () => go(-1));
       lightbox.querySelector('.lb-nav.next').addEventListener('click', () => go(1));
+      onSwipe(lightbox.querySelector('.lb-stage') || img, go);
       lightbox.onkeydown = e => {
         if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
         if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
@@ -833,6 +847,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       };
       modal.querySelector('.dt-nav.prev').addEventListener('click', () => go(-1));
       modal.querySelector('.dt-nav.next').addEventListener('click', () => go(1));
+      onSwipe(gallery, go);
     }
     // clicking the photo opens it large, starting at the photo that is showing
     photo.addEventListener('click', () => openLightbox(images, i, l.plane));
