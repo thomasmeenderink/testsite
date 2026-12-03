@@ -1459,11 +1459,9 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 }
 /* photo at the top of a benefits card */
 .adv-card, .adv-top .adv-card{ flex-direction: column; align-items: stretch; }
-.ph-card{ height: 150px; margin: 14px 14px 0; border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55); background: repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 12px, transparent 12px 24px); }
-.adv-top .ph-card{ height: 210px; }
 /* photo beside a block of text */
 .ph-photo{ aspect-ratio: 4 / 3; border-radius: 16px; }
-@media (max-width: 640px){ .ph-bg{ inset: 8px; padding: 10px 12px; font-size: 0.64rem; } .ph-card{ height: 120px; } }
+@media (max-width: 640px){ .ph-bg{ inset: 8px; padding: 10px 12px; font-size: 0.64rem; } }
 
 /* "SUPER DEAL" sticker on a deal card and in its pop-up (set superDeal: true in js/deals.js) */
 .super-deal{
@@ -1541,3 +1539,11 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
    spacing as the homepage header and the other sections */
 @media (max-width: 900px){ .page-hero{ padding: 64px 6vw 56px; } }
 @media (max-width: 800px){ .book-section{ padding-top: 64px; padding-bottom: 64px; } }
+
+/* photo at the top of a benefits card (same place and size as the placeholder it replaced) */
+.card-photo{ height: 150px; margin: 14px 14px 0; border-radius: 10px; overflow: hidden; }
+.adv-top .card-photo{ height: 210px; }
+.card-photo img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 640px){ .card-photo{ height: 120px; } .adv-top .card-photo{ height: 210px; } }
+/* the suitcases sit at the bottom of this photo: keep them in view */
+.card-photo img[src*="voordeel-bagage"]{ object-position: 50% 82%; }
