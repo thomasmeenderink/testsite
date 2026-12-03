@@ -337,11 +337,6 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 /* --- build & book a flight --- */
 .book-section{ overflow:hidden; background: var(--panel); padding-top: 110px; padding-bottom: 110px; }
-.book-section > .book-bg{ position:absolute; inset:0; width:100%; max-width:none; height:100%; margin:0; object-fit:cover; }
-.book-section::before{
-  content:''; position:absolute; inset:0; z-index:1;
-  background: linear-gradient(90deg, rgba(244,245,247,0.97) 0%, rgba(244,245,247,0.88) 50%, rgba(244,245,247,0.7) 100%);
-}
 .book-inner{ position:relative; z-index:2; }
 .book-section .section-title{ font-size: clamp(2.4rem, 5vw, 4rem); max-width: none; }
 
@@ -1462,7 +1457,6 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55);
   background: repeating-linear-gradient(135deg, rgba(255,255,255,0.025) 0 12px, transparent 12px 24px);
 }
-.ph-bg.ph-light{ border-color: rgba(30,46,61,0.18); color: rgba(30,46,61,0.45); background: repeating-linear-gradient(135deg, rgba(30,46,61,0.03) 0 12px, transparent 12px 24px); }
 /* photo at the top of a benefits card */
 .adv-card, .adv-top .adv-card{ flex-direction: column; align-items: stretch; }
 .ph-card{ height: 150px; margin: 14px 14px 0; border-color: rgba(255,255,255,0.22); color: rgba(255,255,255,0.55); background: repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 12px, transparent 12px 24px); }
