@@ -174,7 +174,10 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     track.scrollTo({ left: cards[idx].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
     setActive(p);
   }
+  // the dots are only rebuilt when the number of pages changes; rebuilding them every time
+  // made the arrows and dots flicker on phones
   function buildDots(){
+    if (dotsWrap.children.length === pageCount()) { updateDots(); return; }
     dotsWrap.innerHTML = '';
     for(let i = 0; i < pageCount(); i++){
       const dot = document.createElement('span');
@@ -236,7 +239,12 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(updateDots, 60);
   });
+  // Phones fire "resize" while you scroll the page (the address bar slides in and out).
+  // Only a change in width matters here.
+  let lastWidth = window.innerWidth;
   window.addEventListener('resize', ()=>{
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(buildDots, 150);
   });
