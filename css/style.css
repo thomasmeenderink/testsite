@@ -702,6 +702,20 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 @media (min-width: 561px){ .cta-band.is-stacked{ padding: 36px 32px; } }
 .cta-band.is-stacked .btn-row{ justify-content: flex-start; }
 .cta-band.is-stacked h2{ font-size: clamp(1.6rem, 2.4vw, 2rem); }
+/* design A: a large faint departing plane in the top right corner, and on wide screens the buttons
+   stacked on the right with the orange one on top */
+.cta-band{ position: relative; overflow: hidden; isolation: isolate; }
+.cta-band::after{
+  content:''; position:absolute; z-index:-1; pointer-events:none;
+  right: -40px; top: -70px; width: 300px; height: 300px; opacity: 0.1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.639 10.258l4.83 -1.294a2 2 0 1 1 1.035 3.863l-14.489 3.883l-4.45 -5.02l2.897 -.776l2.45 1.414l2.897 -.776l-3.743 -6.244l2.898 -.777l5.675 5.531z'/%3E%3Cpath d='M3 21h18'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.cta-band.is-stacked::after{ width: 200px; height: 200px; right: -30px; top: -40px; }
+@media (min-width: 1001px){
+  .cta-band:not(.is-stacked) .btn-row{ flex-direction: column-reverse; align-items: stretch; }
+  .cta-band:not(.is-stacked) .btn{ justify-content: center; }
+}
+@media (max-width: 560px){ .cta-band::after{ width: 180px; height: 180px; right: -28px; top: -34px; } }
 .btn-row{ display:flex; gap: 12px; flex-wrap: wrap; }
 .btn{
   display:inline-flex; align-items:center; gap: 8px; text-decoration:none; cursor:pointer;
