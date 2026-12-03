@@ -236,12 +236,9 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 @media (max-width: 1000px){ .deals-grid .deal-card{ flex-basis: calc((100% - 24px) / 2); } }
 @media (max-width: 640px){
   .deals-grid .deal-card{ flex-basis: 85%; }
-  /* phones: the cards stay the same height and the date sits right under the route; the
-     spare room goes between the date and the aircraft, so aircraft, price and button
-     line up in every card while the space under the country stays small */
+  /* phones: the cards under each other on the empty legs page are equally tall too, so the
+     date, aircraft, price and button line up in every card, as on larger screens */
   .legs-grid{ grid-auto-rows: 1fr; }
-  .deals-grid .deal-when, .legs-grid .deal-when{ margin-top: 0; }
-  .deals-grid .deal-plane, .legs-grid .deal-plane{ margin-top: auto; padding-top: 12px; }
 }
 .deal-card{
   background: var(--white); border-radius: 14px; overflow:hidden;
