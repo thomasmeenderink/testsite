@@ -260,7 +260,8 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 .route-mid{
   text-align:center; padding-top: 4px;
 }
-.route-mid .dur{ color: var(--text-dim); font-size: 0.72rem; margin-bottom: 4px; white-space:nowrap; }
+/* the white square behind the plane reaches 9px above the line: keep the flight time clear of it */
+.route-mid .dur{ color: var(--text-dim); font-size: 0.72rem; margin-bottom: 12px; white-space:nowrap; }
 .route-mid .dots{ height:1px; background: var(--panel-line); position:relative; }
 .route-mid .dots::after{
   content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
@@ -894,7 +895,7 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 .req-modal .dt-close, .req-modal .dt-nav{ z-index: 3; }
 /* duration with the same plane-on-a-line as the cards */
 .dt-mid.route-mid{ padding-top: 22px; }
-.dt-mid .dur{ margin-bottom: 6px; }
+.dt-mid .dur{ margin-bottom: 12px; }
 /* price per person block */
 .dt-specs .is-pp{ background: #fff1e9; }
 .dt-specs .is-pp strong{ color: var(--accent-hover); }
