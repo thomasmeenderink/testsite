@@ -185,7 +185,10 @@ header.open .menu-toggle span:nth-child(3){ transform: translateY(-7px) rotate(-
 
 @media (max-width: 900px){
   .hero{ min-height: auto; padding: 64px 6vw 56px; }
-  .hero::before{ background: linear-gradient(180deg, rgba(30,46,61,0.75) 0%, rgba(30,46,61,0.92) 100%); }
+  /* the photo only behind the text, ending where the "Waar kunnen we je naartoe brengen?" card starts
+     (js/site.js measures that height into --hero-photo-h); under it plain navy */
+  .hero > .hero-bg{ height: var(--hero-photo-h, 100%); object-position: 30% 65%; }
+  .hero::before{ height: var(--hero-photo-h, 100%); background: linear-gradient(180deg, rgba(30,46,61,0.55) 0%, rgba(30,46,61,0.72) 65%, rgba(30,46,61,1) 100%); }
   .hero-inner{ grid-template-columns: 1fr; gap: 40px; }
   .hero-stats{ gap: 18px; }
   .hero-stats strong{ font-size: 1.25rem; }
