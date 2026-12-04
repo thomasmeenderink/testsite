@@ -37,15 +37,15 @@ new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n
   .observe(document.body, { childList: true, subtree: true });
 
 
-// Homepage on phones and tablets: the header photo ends where the trip card starts (see .hero-bg in style.css)
-(function(){
-  const hero = document.querySelector('.hero'), card = document.getElementById('tripCard');
-  if (!hero || !card || !hero.querySelector('.hero-bg')) return;
+// Homepage and charter page on phones and tablets: the header photo ends where the request form starts (see .hero-bg in style.css)
+document.querySelectorAll('.hero, .page-hero').forEach(hero => {
+  const card = hero.querySelector('.trip-card');
+  if (!card || !hero.querySelector('.hero-bg, .page-hero-bg')) return;
   const size = () => hero.style.setProperty('--hero-photo-h', Math.round(card.getBoundingClientRect().top - hero.getBoundingClientRect().top) + 'px');
   size();
   new ResizeObserver(size).observe(hero);
   window.addEventListener('load', size);
-})();
+});
 // WhatsApp icon, used in the share menu of a deal
 const WHATSAPP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 3.4 17.1L2 22l5-1.3A11 11 0 0 0 20.5 3.5zm-8.5 17a9 9 0 0 1-4.6-1.3l-.3-.2-3 .8.8-2.9-.2-.3A9 9 0 1 1 12 20.5zm5-6.7c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.2c-.3-.5.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.6-.7 1.8-1.3s.2-1.2.2-1.3-.2-.2-.5-.3z" fill="currentColor" stroke="none"/></svg>';
 
