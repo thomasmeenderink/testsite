@@ -1265,6 +1265,36 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
   font-family: 'Inter', sans-serif; font-size: 0.82rem; color: var(--text-dim); text-decoration: underline; cursor: pointer;
 }
 .cal-clear:hover{ color: var(--accent); background: transparent; }
+/* time of day under the calendar (date fields with data-time: the flight request forms) */
+.cal-time{ margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
+.cal-time-label{ display:block; margin-bottom: 8px; font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.cal-slots{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.cal-slot{
+  display:flex; align-items:baseline; justify-content:center; gap: 6px; padding: 9px 6px;
+  border: 1px solid var(--panel-line); border-radius: 10px; background: var(--white); cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--navy); letter-spacing: 0;
+}
+.cal-slot small{ font-size: 0.72rem; color: var(--text-dim); font-weight: 400; }
+.cal-slot:hover{ border-color: var(--navy); background: var(--white); }
+.cal-slot:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-slot[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: var(--white); font-weight: 600; }
+.cal-slot[aria-pressed="true"] small{ color: rgba(255,255,255,0.85); }
+.cal-exact-toggle{
+  display:block; margin: 10px auto 0; padding: 4px 8px; border: none; background: transparent; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--accent); letter-spacing: 0;
+}
+.cal-exact-toggle:hover{ background: transparent; text-decoration: underline; color: var(--accent); }
+.cal-exact{ display:flex; gap: 8px; margin-top: 10px; }
+.cal-exact input{
+  flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--panel-line); border-radius: 10px;
+  font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--navy); background: var(--white);
+}
+.cal-exact input:focus{ outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-done{
+  padding: 8px 16px; border: none; border-radius: 10px; background: var(--navy); color: var(--white); cursor: pointer;
+  font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0;
+}
+.cal-done:hover{ background: var(--accent); color: var(--white); }
 
 /* return trips: two empty legs on the same route, out and back */
 .combo-card{
@@ -1541,3 +1571,9 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 @media (max-width: 800px){ .card-photo, .adv-top .card-photo{ height: 200px; } }
 /* the suitcases sit at the bottom of this photo: keep them in view */
 .card-photo img[src*="voordeel-bagage"]{ object-position: 50% 82%; }
+
+/* date field with a time of day that does not fit on one line: the time goes under the date */
+.dd-date.has-time-below .dd-value{ white-space: normal; line-height: 1.25; }
+.dd-date.has-time-below .dd-day{ display:block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-date.has-time-below .dd-time{ display:block; font-size: 0.82em; letter-spacing: normal; text-transform: none; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-date.has-time-below .dd-sep{ display:none; }
