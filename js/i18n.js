@@ -68,7 +68,7 @@ const STRINGS = {
     messageSent: 'Message sent', thanks: 'Thank you, {name}. We will get back to you as soon as possible at {email}.',
     // popular destinations in the search bar
     // calendar and form checks (the browser would otherwise use its own language)
-    chooseDate: 'Choose a date', prevMonth: 'Previous month', nextMonth: 'Next month', clearDate: 'Clear date', timeOfDay: 'Time of day', tFlex: 'Flexible', tMorning: 'Morning', tAfternoon: 'Afternoon', tEvening: 'Evening', tExact: 'Exact time', timeDone: 'Done',
+    chooseDate: 'Choose a date', prevMonth: 'Previous month', nextMonth: 'Next month', clearDate: 'Clear date', timeOfDay: 'Time', timeOptional: 'optional', timePh: 'e.g. 14:30', timeAny: 'No preference', timeBad: 'Enter a time such as 14:30', timeList: 'Show times', timeDone: 'Done',
     vRequired: 'Please fill in this field.', vSelect: 'Please choose an option.', vCheck: 'Please tick this box.',
     vEmail: 'Please enter a valid email address, e.g. name@example.com.', vDateMin: 'Please choose a date from {date}.',
     vInvalid: 'Please check this field.',
@@ -131,7 +131,7 @@ const STRINGS = {
     noLegsAround: 'Geen empty legs rond {date}', noLegsRoute: 'Geen empty legs op deze route', noLegsNow: 'Op dit moment geen empty legs',
     noLegsLead: 'Vraag een nieuwe vlucht aan, dan sturen we je een voorstel op maat.', requestAFlight: 'Vraag een vlucht aan',
     messageSent: 'Bericht verstuurd', thanks: 'Bedankt, {name}. We reageren zo snel mogelijk via {email}.',
-    chooseDate: 'Kies een datum', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', clearDate: 'Datum wissen', timeOfDay: 'Tijdstip', tFlex: 'Flexibel', tMorning: 'Ochtend', tAfternoon: 'Middag', tEvening: 'Avond', tExact: 'Precieze tijd', timeDone: 'Klaar',
+    chooseDate: 'Kies een datum', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', clearDate: 'Datum wissen', timeOfDay: 'Tijdstip', timeOptional: 'optioneel', timePh: 'bijv. 14:30', timeAny: 'Geen voorkeur', timeBad: 'Vul een tijd in zoals 14:30', timeList: 'Toon tijden', timeDone: 'Klaar',
     vRequired: 'Vul dit veld in.', vSelect: 'Kies een optie.', vCheck: 'Vink dit vakje aan.',
     vEmail: 'Vul een geldig e-mailadres in, bijv. naam@voorbeeld.nl.', vDateMin: 'Kies een datum vanaf {date}.',
     vInvalid: 'Controleer dit veld.',
@@ -158,10 +158,22 @@ function paxText(n){ n = +n || 1; return t('paxCount', { n: n === 12 ? '12+' : n
 // "€6,500" in English, "€6.500" in Dutch
 function euro(n){ return '€' + Math.round(n).toLocaleString(LOCALE); }
 
-// time of day next to a date: '' (flexible), 'morning', 'afternoon', 'evening' or an exact time such as '09:30'
-const TIME_SLOTS = [['', 'tFlex', ''], ['morning', 'tMorning', '06–12'], ['afternoon', 'tAfternoon', '12–18'], ['evening', 'tEvening', '18–23']];
+// optional time next to a date: '' (no preference) or a time such as '09:30'
 function timeText(v){
-  if (/^\d{2}:\d{2}$/.test(v || '')) return v;
-  const slot = TIME_SLOTS.find(s => s[0] === (v || ''));
-  return slot && slot[0] ? t(slot[1]).toLowerCase() + ' (' + slot[2] + ')' : '';
+  return /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+}
+// what a visitor types ("930", "9.30", "14:5", "9") as "09:30", or '' when it is no time of day
+function normalizeTime(s){
+  const v = String(s || '').trim().replace(/\s*(u|uur|h)$/i, '');
+  let h, min;
+  if (/^\d{1,4}$/.test(v)) {                       // "9", "14", "930", "1430"
+    h = v.length <= 2 ? v : v.slice(0, v.length - 2);
+    min = v.length <= 2 ? '0' : v.slice(-2);
+  } else {
+    const m = v.match(/^(\d{1,2})\s*[:.,hu]\s*(\d{1,2})$/);   // "9:30", "14.30", "14u30"
+    if (!m) return '';
+    [, h, min] = m;
+  }
+  if (+h > 23 || +min > 59) return '';
+  return String(+h).padStart(2, '0') + ':' + String(+min).padStart(2, '0');
 }

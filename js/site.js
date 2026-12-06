@@ -416,7 +416,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       const v = n => f.elements[n].value.trim();
       const route = v('from') + ' → ' + v('to');
       const pax = paxText(v('pax'));
-      // date plus the chosen time of day, e.g. "vr 12 december 2026 · ochtend (06–12)"
+      // date plus the chosen time, e.g. "vr 12 december 2026 · 14:30"
       const when = (d, tm) => niceDate(d) + (timeText(tm) ? ' · ' + timeText(tm) : '');
       const out = when(v('date'), v('time')), back = when(v('returnDate'), v('returnTime'));
       const trip = f.elements.return.checked
@@ -426,8 +426,8 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       const ret = f.elements.return.checked;
       sendInBackground('Nieuwe vluchtaanvraag: ' + route + ' (' + pax + ')', {
         'Soort': 'Nieuwe vlucht', 'Taal': LANG.toUpperCase(), 'Route': route, 'Reis': trip,
-        'Tijdstip heen': timeText(v('time')) || 'flexibel',
-        ...(ret ? { 'Tijdstip terug': timeText(v('returnTime')) || 'flexibel' } : {}),
+        'Tijdstip heen': timeText(v('time')) || 'geen voorkeur',
+        ...(ret ? { 'Tijdstip terug': timeText(v('returnTime')) || 'geen voorkeur' } : {}),
         'Passagiers': pax,
         'Naam': v('name'), 'E-mail': email,
         'Telefoon': v('phone') || '-', 'Opmerking': v('message') || '-',
