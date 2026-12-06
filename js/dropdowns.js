@@ -19,7 +19,7 @@
   function place(panel, anchor){
     const r = anchor.getBoundingClientRect();
     const below = window.innerHeight - r.bottom, above = r.top;
-    const isCal = panel.classList.contains('dd-cal');   // the calendar is never cut off (it grows when a time of day is shown)
+    const isCal = panel.classList.contains('dd-cal');   // the calendar is never cut off (it grows when the time field is shown)
     const wanted = isCal ? panel.scrollHeight : Math.min(panel.scrollHeight, 300);
     const up = below < wanted + 16 && above > below;
     panel.classList.toggle('up', up);
@@ -268,8 +268,8 @@
     input.after(btn);
     const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').replace('*', '').trim();  // without the "required" star
 
-    // data-time="time": under the calendar the visitor also picks a time of day (flexible, morning,
-    // afternoon, evening or an exact time). It is kept in a hidden field with that name in the same form.
+    // data-time="time": under the calendar the visitor can also give a time (optional): typed in, or picked
+    // from a list of half hours. It is kept in a hidden field with that name in the same form.
     // Not on the trip card while it searches empty legs: those flights have a fixed time.
     let timeIn = null;
     if (input.dataset.time) {
@@ -277,9 +277,9 @@
       if (!timeIn) { timeIn = document.createElement('input'); timeIn.type = 'hidden'; timeIn.name = input.dataset.time; btn.after(timeIn); }
     }
     const wantsTime = () => !!timeIn && !input.closest('.trip-card:not(.is-new)');
-    const slots = typeof TIME_SLOTS !== 'undefined' ? TIME_SLOTS : [['', 'tFlex', ''], ['morning', 'tMorning', '06–12'], ['afternoon', 'tAfternoon', '12–18'], ['evening', 'tEvening', '18–23']];
-    const SLOT_EN = { tFlex: 'Flexible', tMorning: 'Morning', tAfternoon: 'Afternoon', tEvening: 'Evening' };
-    const shortTime = v => /^\d{2}:\d{2}$/.test(v || '') ? v : (v ? say((slots.find(s => s[0] === v) || [])[1], v).toLowerCase() : '');
+    const shortTime = v => /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+    const toTime = s => typeof normalizeTime === 'function' ? normalizeTime(s) : (/^\d{2}:\d{2}$/.test(s) ? s : '');
+    const HALF_HOURS = Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'));
 
     function refresh(){
       const d = dateOf(inputValue.get.call(input));
@@ -290,7 +290,7 @@
         : d.toLocaleDateString(pageLocale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
       const val = btn.querySelector('.dd-value');
       if (time) {
-        // "vr 11 dec · ochtend"; on a narrow field the time of day moves to a second line
+        // "vr 11 dec · 14:30"; on a narrow field the time moves to a second line
         val.innerHTML = '<span class="dd-day">' + esc(day) + '</span><span class="dd-time"><span class="dd-sep"> · </span>' + esc(time) + '</span>';
         btn.classList.remove('has-time-below');
         if (val.scrollWidth > val.clientWidth + 1) btn.classList.add('has-time-below');
@@ -337,7 +337,7 @@
       const today = new Date(new Date().toDateString());
       const minDate = [dateOf(input.min), today].filter(Boolean).reduce((a, b) => (a > b ? a : b));
       let chosen = dateOf(inputValue.get.call(input));
-      let exact = !!timeIn && /^\d{2}:\d{2}$/.test(timeIn.value);   // the exact-time field is open
+      let listOpen = false;   // the list of half hours under the time field
       let month = new Date((chosen || minDate).getFullYear(), (chosen || minDate).getMonth(), 1);
       let focusIso = isoOf(chosen || minDate);
 
@@ -371,21 +371,39 @@
           ${chosen && wantsTime() ? timeHtml() : ''}
           ${chosen && !input.required ? `<button type="button" class="cal-clear">${esc(say('clearDate', 'Clear date'))}</button>` : ''}`;
       }
-      // time of day, shown once a date is chosen
+      // optional time, shown once a date is chosen: type it in, or pick a half hour from the list
       function timeHtml(){
-        const v = timeIn.value, isExact = /^\d{2}:\d{2}$/.test(v);
+        const v = shortTime(timeIn.value), label = say('timeOfDay', 'Time');
         return `
-          <div class="cal-time" role="group" aria-label="${esc(say('timeOfDay', 'Time of day'))}">
-            <span class="cal-time-label">${esc(say('timeOfDay', 'Time of day'))}</span>
-            <div class="cal-slots">${slots.map(([val, key, hours]) => `
-              <button type="button" class="cal-slot" data-time="${val}" aria-pressed="${!isExact && v === val}">
-                ${esc(say(key, SLOT_EN[key]))}${hours ? `<small>${hours}</small>` : ''}</button>`).join('')}
+          <div class="cal-time" role="group" aria-label="${esc(label)}">
+            <span class="cal-time-label">${esc(label)} <span>(${esc(say('timeOptional', 'optional'))})</span></span>
+            <div class="cal-time-row">
+              <div class="cal-time-box">
+                <input type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="${v}"
+                  placeholder="${esc(say('timePh', 'e.g. 14:30'))}" aria-label="${esc(label)}">
+                <button type="button" class="cal-time-toggle" aria-label="${esc(say('timeList', 'Show times'))}" aria-expanded="${listOpen}">
+                  <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <button type="button" class="cal-done">${esc(say('timeDone', 'Done'))}</button>
             </div>
-            ${exact
-              ? `<div class="cal-exact"><input type="time" step="900" value="${isExact ? v : ''}" aria-label="${esc(say('tExact', 'Exact time'))}">
-                   <button type="button" class="cal-done">${esc(say('timeDone', 'Done'))}</button></div>`
-              : `<button type="button" class="cal-exact-toggle">${esc(say('tExact', 'Exact time'))} →</button>`}
+            <p class="cal-time-err" hidden>${esc(say('timeBad', 'Enter a time such as 14:30'))}</p>
+            ${listOpen ? `<div class="cal-times" role="listbox" aria-label="${esc(label)}">
+              <button type="button" class="cal-time-opt is-any" role="option" data-t="" aria-selected="${!v}">${esc(say('timeAny', 'No preference'))}</button>
+              ${HALF_HOURS.map(h => `<button type="button" class="cal-time-opt" role="option" data-t="${h}" aria-selected="${h === v}">${h}</button>`).join('')}
+            </div>` : ''}
           </div>`;
+      }
+      // the typed time: saved when it is a time (or empty), otherwise a short hint; true when saved
+      function commitTyped(close){
+        const box = panel.querySelector('.cal-time-box input');
+        if (!box) return true;
+        const raw = box.value.trim(), tm = raw ? toTime(raw) : '';
+        const err = panel.querySelector('.cal-time-err');
+        if (raw && !tm) { err.hidden = false; box.setAttribute('aria-invalid', 'true'); box.focus({ preventScroll: true }); place(panel, btn); return false; }
+        err.hidden = true; box.removeAttribute('aria-invalid'); box.value = tm;
+        if (tm !== timeIn.value || close) setTime(tm, close);
+        return true;
       }
       function redraw(focusSel){
         draw();
@@ -408,26 +426,40 @@
         const nav = e.target.closest('.cal-nav');
         if (nav) { month = new Date(month.getFullYear(), month.getMonth() + +nav.dataset.step, 1); focusIso = isoOf(month < minDate ? minDate : month); draw(); return; }
         if (e.target.closest('.cal-clear')) { set(''); return; }
-        const slot = e.target.closest('.cal-slot');
-        if (slot) { setTime(slot.dataset.time, true); return; }
-        if (e.target.closest('.cal-exact-toggle')) { exact = true; redraw('.cal-exact input'); return; }
-        if (e.target.closest('.cal-done')) { if (current) current.close(); btn.focus(); return; }
+        const opt = e.target.closest('.cal-time-opt');
+        if (opt) { setTime(opt.dataset.t, true); return; }
+        if (e.target.closest('.cal-time-toggle')) {
+          if (!commitTyped(false)) return;
+          listOpen = !listOpen; redraw('.cal-time-toggle');
+          // show the chosen time (or the morning) at the top of the list
+          const list = panel.querySelector('.cal-times');
+          if (list) { const sel = list.querySelector('[aria-selected="true"]:not(.is-any)') || list.querySelector('[data-t="08:00"]'); list.scrollTop = sel.offsetTop - list.offsetTop - 4; }
+          return;
+        }
+        if (e.target.closest('.cal-done')) { commitTyped(true); return; }
         const day = e.target.closest('[data-iso]');
         if (day && !day.disabled) {
           if (!wantsTime()) { set(day.dataset.iso); return; }
-          // keep the calendar open so the time of day can be picked right under it
+          // keep the calendar open so a time can be given right under it
           set(day.dataset.iso, true);
           chosen = dateOf(day.dataset.iso); focusIso = day.dataset.iso;
-          redraw(exact ? '.cal-exact input' : '.cal-slot[aria-pressed="true"]');
+          redraw('.cal-days .is-chosen');
         }
       });
       panel.addEventListener('change', e => {
-        if (e.target.matches('.cal-exact input')) setTime(e.target.value, false);
+        if (e.target.matches('.cal-time-box input')) commitTyped(false);
+      });
+      panel.addEventListener('input', e => {
+        if (!e.target.matches('.cal-time-box input')) return;
+        panel.querySelector('.cal-time-err').hidden = true; e.target.removeAttribute('aria-invalid');
+        // saved while typing, so a click outside the calendar keeps it too
+        const raw = e.target.value.trim(), tm = raw ? toTime(raw) : '';
+        if ((tm || !raw) && tm !== timeIn.value) setTime(tm, false);
       });
       panel.addEventListener('keydown', e => {
         if (e.target.closest('.cal-time')) {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); current.close(); btn.focus(); }
-          else if (e.key === 'Enter' && e.target.matches('.cal-exact input')) { e.preventDefault(); setTime(e.target.value, true); }
+          else if (e.key === 'Enter' && e.target.matches('.cal-time-box input')) { e.preventDefault(); commitTyped(true); }
           return;
         }
         const d = dateOf(focusIso);
