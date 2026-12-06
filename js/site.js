@@ -2,18 +2,34 @@
 // to this address, which is also the one shown to visitors. After changing it, the first
 // submission triggers a one-time activation mail from FormSubmit to the new inbox.
 const CONTACT_EMAIL = 'info@dutchjet.nl';
-// Sent as plain form data, not JSON: that way the browser does not first ask FormSubmit for
-// permission (a separate round trip that can take FormSubmit half a minute). keepalive lets the
-// message go out even when the visitor closes the page right after the confirmation appears.
-function sendRequest(subject, fields){
-  return fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
-    method: 'POST',
-    headers: { 'Accept': 'application/json' },
-    body: new URLSearchParams(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields)),
-    keepalive: true
-  })
+// Back-up: when FormSubmit is down or does not answer in time, the same message goes to
+// Web3Forms (web3forms.com), which mails it to the inbox the access key below was made for.
+// The key is meant to be in the page (it can only send mail to that one inbox). Empty: no back-up.
+const WEB3FORMS_KEY = '7196c82f-3d46-4bb0-ab84-08597abbea25';
+const FORMSUBMIT_WAIT_MS = 12000;
+
+// Sent as plain form data, not JSON: that way the browser does not first ask for permission
+// (a separate round trip that can take FormSubmit half a minute). keepalive lets the message go
+// out even when the visitor closes the page right after the confirmation appears.
+function postForm(url, data, waitMs){
+  const ctrl = waitMs && typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl && setTimeout(() => ctrl.abort(), waitMs);
+  return fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new URLSearchParams(data), keepalive: true, signal: ctrl ? ctrl.signal : undefined })
     .then(r => r.json())
-    .then(d => { if (String(d.success) !== 'true') throw new Error(d.message || 'Versturen mislukt'); return d; });
+    .then(d => { if (String(d.success) !== 'true') throw new Error(d.message || 'Versturen mislukt'); return d; })
+    .finally(() => clearTimeout(timer));
+}
+function sendRequest(subject, fields){
+  const viaFormSubmit = () => postForm('https://formsubmit.co/ajax/' + CONTACT_EMAIL,
+    Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields), FORMSUBMIT_WAIT_MS);
+  if (!WEB3FORMS_KEY) return viaFormSubmit();
+  // same fields; Web3Forms calls the reply address "replyto" and the subject "subject"
+  const backup = Object.assign({ access_key: WEB3FORMS_KEY, subject, from_name: 'Dutch Jet website' }, fields);
+  if (backup._replyto) { backup.replyto = backup._replyto; delete backup._replyto; }
+  return viaFormSubmit().catch(err => {
+    if (window.console) console.warn('Dutch Jet: FormSubmit failed, sending through Web3Forms.', err);
+    return postForm('https://api.web3forms.com/submit', backup);
+  });
 }
 
 // Required fields get an orange * after their label ("NAAM *"). Every form label gets the star;
