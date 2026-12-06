@@ -68,7 +68,7 @@ const STRINGS = {
     messageSent: 'Message sent', thanks: 'Thank you, {name}. We will get back to you as soon as possible at {email}.',
     // popular destinations in the search bar
     // calendar and form checks (the browser would otherwise use its own language)
-    chooseDate: 'Choose a date', prevMonth: 'Previous month', nextMonth: 'Next month', clearDate: 'Clear date',
+    chooseDate: 'Choose a date', prevMonth: 'Previous month', nextMonth: 'Next month', clearDate: 'Clear date', timeOfDay: 'Time of day', tFlex: 'Flexible', tMorning: 'Morning', tAfternoon: 'Afternoon', tEvening: 'Evening', tExact: 'Exact time', timeDone: 'Done',
     vRequired: 'Please fill in this field.', vSelect: 'Please choose an option.', vCheck: 'Please tick this box.',
     vEmail: 'Please enter a valid email address, e.g. name@example.com.', vDateMin: 'Please choose a date from {date}.',
     vInvalid: 'Please check this field.',
@@ -131,7 +131,7 @@ const STRINGS = {
     noLegsAround: 'Geen empty legs rond {date}', noLegsRoute: 'Geen empty legs op deze route', noLegsNow: 'Op dit moment geen empty legs',
     noLegsLead: 'Vraag een nieuwe vlucht aan, dan sturen we je een voorstel op maat.', requestAFlight: 'Vraag een vlucht aan',
     messageSent: 'Bericht verstuurd', thanks: 'Bedankt, {name}. We reageren zo snel mogelijk via {email}.',
-    chooseDate: 'Kies een datum', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', clearDate: 'Datum wissen',
+    chooseDate: 'Kies een datum', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', clearDate: 'Datum wissen', timeOfDay: 'Tijdstip', tFlex: 'Flexibel', tMorning: 'Ochtend', tAfternoon: 'Middag', tEvening: 'Avond', tExact: 'Precieze tijd', timeDone: 'Klaar',
     vRequired: 'Vul dit veld in.', vSelect: 'Kies een optie.', vCheck: 'Vink dit vakje aan.',
     vEmail: 'Vul een geldig e-mailadres in, bijv. naam@voorbeeld.nl.', vDateMin: 'Kies een datum vanaf {date}.',
     vInvalid: 'Controleer dit veld.',
@@ -157,3 +157,11 @@ function t(key, vars){
 function paxText(n){ n = +n || 1; return t('paxCount', { n: n === 12 ? '12+' : n, word: t(n === 1 ? 'passenger' : 'passengers') }); }
 // "€6,500" in English, "€6.500" in Dutch
 function euro(n){ return '€' + Math.round(n).toLocaleString(LOCALE); }
+
+// time of day next to a date: '' (flexible), 'morning', 'afternoon', 'evening' or an exact time such as '09:30'
+const TIME_SLOTS = [['', 'tFlex', ''], ['morning', 'tMorning', '06–12'], ['afternoon', 'tAfternoon', '12–18'], ['evening', 'tEvening', '18–23']];
+function timeText(v){
+  if (/^\d{2}:\d{2}$/.test(v || '')) return v;
+  const slot = TIME_SLOTS.find(s => s[0] === (v || ''));
+  return slot && slot[0] ? t(slot[1]).toLowerCase() + ' (' + slot[2] + ')' : '';
+}

@@ -19,12 +19,24 @@
   function place(panel, anchor){
     const r = anchor.getBoundingClientRect();
     const below = window.innerHeight - r.bottom, above = r.top;
-    const wanted = Math.min(panel.scrollHeight, 300);
+    const isCal = panel.classList.contains('dd-cal');   // the calendar is never cut off (it grows when a time of day is shown)
+    const wanted = isCal ? panel.scrollHeight : Math.min(panel.scrollHeight, 300);
     const up = below < wanted + 16 && above > below;
     panel.classList.toggle('up', up);
     panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - Math.max(r.width, 220) - 8)) + 'px';
     panel.style.minWidth = Math.max(r.width, 220) + 'px';
-    panel.style.maxHeight = Math.max(160, Math.min(300, (up ? above : below) - 24)) + 'px';
+    panel.style.maxHeight = isCal ? '' : Math.max(160, Math.min(300, (up ? above : below) - 24)) + 'px';
+    if (isCal && below < wanted + 16 && above < wanted + 16) {
+      // fits neither under nor above the field (low screen): keep it inside the window
+      const h = Math.min(wanted, window.innerHeight - 16);
+      panel.classList.remove('up');
+      panel.style.bottom = '';
+      panel.style.top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - h - 8)) + 'px';
+      panel.style.maxHeight = (window.innerHeight - 16) + 'px';
+      panel.style.overflowY = 'auto';
+      return;
+    }
+    if (isCal) panel.style.overflowY = '';
     if (up) { panel.style.top = ''; panel.style.bottom = (window.innerHeight - r.top + 6) + 'px'; }
     else { panel.style.bottom = ''; panel.style.top = (r.bottom + 6) + 'px'; }
   }
@@ -256,10 +268,36 @@
     input.after(btn);
     const name = (host.firstChild && host.firstChild.nodeType === 3 ? host.firstChild.textContent : (host.querySelector('span') || {}).textContent || '').replace('*', '').trim();  // without the "required" star
 
+    // data-time="time": under the calendar the visitor also picks a time of day (flexible, morning,
+    // afternoon, evening or an exact time). It is kept in a hidden field with that name in the same form.
+    // Not on the trip card while it searches empty legs: those flights have a fixed time.
+    let timeIn = null;
+    if (input.dataset.time) {
+      timeIn = (input.form && input.form.elements[input.dataset.time]) || null;
+      if (!timeIn) { timeIn = document.createElement('input'); timeIn.type = 'hidden'; timeIn.name = input.dataset.time; btn.after(timeIn); }
+    }
+    const wantsTime = () => !!timeIn && !input.closest('.trip-card:not(.is-new)');
+    const slots = typeof TIME_SLOTS !== 'undefined' ? TIME_SLOTS : [['', 'tFlex', ''], ['morning', 'tMorning', '06–12'], ['afternoon', 'tAfternoon', '12–18'], ['evening', 'tEvening', '18–23']];
+    const SLOT_EN = { tFlex: 'Flexible', tMorning: 'Morning', tAfternoon: 'Afternoon', tEvening: 'Evening' };
+    const shortTime = v => /^\d{2}:\d{2}$/.test(v || '') ? v : (v ? say((slots.find(s => s[0] === v) || [])[1], v).toLowerCase() : '');
+
     function refresh(){
       const d = dateOf(inputValue.get.call(input));
-      const text = d ? d.toLocaleDateString(pageLocale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '') : (input.placeholder || '');
-      btn.querySelector('.dd-value').textContent = text;
+      const time = d && wantsTime() ? shortTime(timeIn.value) : '';
+      const day = d && time ? d.toLocaleDateString(pageLocale, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '') : '';
+      const text = !d ? (input.placeholder || '')
+        : time ? day + ' · ' + time
+        : d.toLocaleDateString(pageLocale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
+      const val = btn.querySelector('.dd-value');
+      if (time) {
+        // "vr 11 dec · ochtend"; on a narrow field the time of day moves to a second line
+        val.innerHTML = '<span class="dd-day">' + esc(day) + '</span><span class="dd-time"><span class="dd-sep"> · </span>' + esc(time) + '</span>';
+        btn.classList.remove('has-time-below');
+        if (val.scrollWidth > val.clientWidth + 1) btn.classList.add('has-time-below');
+      } else {
+        val.textContent = text;
+        btn.classList.remove('has-time-below');
+      }
       btn.classList.toggle('is-empty', !d);
       btn.setAttribute('aria-label', (name ? name + ': ' : '') + text);
     }
@@ -272,13 +310,23 @@
     input.addEventListener('change', refresh);
     refresh();
 
-    function set(iso){
+    function set(iso, keepOpen){
       // the existing scripts only read a date from a field of type "date"
       input.type = iso ? 'date' : 'text';
       inputValue.set.call(input, iso);
+      if (!iso && timeIn) timeIn.value = '';
       refresh();
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
+      if (keepOpen) return;
+      if (current) current.close();
+      btn.focus();
+    }
+    function setTime(v, close){
+      timeIn.value = v;
+      refresh();
+      timeIn.dispatchEvent(new Event('change', { bubbles: true }));
+      if (!close) return;
       if (current) current.close();
       btn.focus();
     }
@@ -288,7 +336,8 @@
       input.dispatchEvent(new Event('focus'));
       const today = new Date(new Date().toDateString());
       const minDate = [dateOf(input.min), today].filter(Boolean).reduce((a, b) => (a > b ? a : b));
-      const chosen = dateOf(inputValue.get.call(input));
+      let chosen = dateOf(inputValue.get.call(input));
+      let exact = !!timeIn && /^\d{2}:\d{2}$/.test(timeIn.value);   // the exact-time field is open
       let month = new Date((chosen || minDate).getFullYear(), (chosen || minDate).getMonth(), 1);
       let focusIso = isoOf(chosen || minDate);
 
@@ -319,7 +368,30 @@
           </div>
           <div class="cal-grid cal-week">${WEEKDAYS.map(w => `<span>${esc(w)}</span>`).join('')}</div>
           <div class="cal-grid cal-days">${cells}</div>
+          ${chosen && wantsTime() ? timeHtml() : ''}
           ${chosen && !input.required ? `<button type="button" class="cal-clear">${esc(say('clearDate', 'Clear date'))}</button>` : ''}`;
+      }
+      // time of day, shown once a date is chosen
+      function timeHtml(){
+        const v = timeIn.value, isExact = /^\d{2}:\d{2}$/.test(v);
+        return `
+          <div class="cal-time" role="group" aria-label="${esc(say('timeOfDay', 'Time of day'))}">
+            <span class="cal-time-label">${esc(say('timeOfDay', 'Time of day'))}</span>
+            <div class="cal-slots">${slots.map(([val, key, hours]) => `
+              <button type="button" class="cal-slot" data-time="${val}" aria-pressed="${!isExact && v === val}">
+                ${esc(say(key, SLOT_EN[key]))}${hours ? `<small>${hours}</small>` : ''}</button>`).join('')}
+            </div>
+            ${exact
+              ? `<div class="cal-exact"><input type="time" step="900" value="${isExact ? v : ''}" aria-label="${esc(say('tExact', 'Exact time'))}">
+                   <button type="button" class="cal-done">${esc(say('timeDone', 'Done'))}</button></div>`
+              : `<button type="button" class="cal-exact-toggle">${esc(say('tExact', 'Exact time'))} →</button>`}
+          </div>`;
+      }
+      function redraw(focusSel){
+        draw();
+        place(panel, btn);
+        const el = focusSel && panel.querySelector(focusSel);
+        if (el) el.focus({ preventScroll: true });
       }
       function focusDay(){
         const b = panel.querySelector(`[data-iso="${focusIso}"]`);
@@ -336,10 +408,28 @@
         const nav = e.target.closest('.cal-nav');
         if (nav) { month = new Date(month.getFullYear(), month.getMonth() + +nav.dataset.step, 1); focusIso = isoOf(month < minDate ? minDate : month); draw(); return; }
         if (e.target.closest('.cal-clear')) { set(''); return; }
+        const slot = e.target.closest('.cal-slot');
+        if (slot) { setTime(slot.dataset.time, true); return; }
+        if (e.target.closest('.cal-exact-toggle')) { exact = true; redraw('.cal-exact input'); return; }
+        if (e.target.closest('.cal-done')) { if (current) current.close(); btn.focus(); return; }
         const day = e.target.closest('[data-iso]');
-        if (day && !day.disabled) set(day.dataset.iso);
+        if (day && !day.disabled) {
+          if (!wantsTime()) { set(day.dataset.iso); return; }
+          // keep the calendar open so the time of day can be picked right under it
+          set(day.dataset.iso, true);
+          chosen = dateOf(day.dataset.iso); focusIso = day.dataset.iso;
+          redraw(exact ? '.cal-exact input' : '.cal-slot[aria-pressed="true"]');
+        }
+      });
+      panel.addEventListener('change', e => {
+        if (e.target.matches('.cal-exact input')) setTime(e.target.value, false);
       });
       panel.addEventListener('keydown', e => {
+        if (e.target.closest('.cal-time')) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); current.close(); btn.focus(); }
+          else if (e.key === 'Enter' && e.target.matches('.cal-exact input')) { e.preventDefault(); setTime(e.target.value, true); }
+          return;
+        }
         const d = dateOf(focusIso);
         const go = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
         if (go) { e.preventDefault(); d.setDate(d.getDate() + go); moveTo(d); }
@@ -350,7 +440,6 @@
       openPanel(panel, btn, () => btn.setAttribute('aria-expanded', 'false'));
       panel.style.maxHeight = '';
       place(panel, btn);
-      panel.style.maxHeight = '';
       focusDay();
     }
     btn.addEventListener('click', () => { if (current && current.anchor === btn) current.close(); else open(); });

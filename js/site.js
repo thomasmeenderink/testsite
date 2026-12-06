@@ -385,10 +385,10 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
         <div class="req-fields">
           <label>${t('fFrom')}<input name="from" required list="cityFromList" placeholder="${t('phFrom')}" value="${esc(q.from || '')}"></label>
           <label>${t('fTo')}<input name="to" required list="cityToList" placeholder="${t('phTo')}" value="${esc(q.to || '')}"></label>
-          <label>${t('fDeparture')}<input name="date" type="date" required min="${today}" value="${esc(q.date || '')}"></label>
+          <label>${t('fDeparture')}<input name="date" type="date" required min="${today}" value="${esc(q.date || '')}" data-time="time"><input type="hidden" name="time" value="${esc(q.time || '')}"></label>
           <label>${t('fPax')}<select name="pax" required><option value="">${t('choose')}</option>${paxOptions(q.pax || '')}</select></label>
           <label class="req-check full"><input type="checkbox" name="return" ${q.returnDate ? 'checked' : ''}> ${t('wantReturn')}</label>
-          <label class="full req-return" ${q.returnDate ? '' : 'hidden'}>${t('fReturn')}<input name="returnDate" type="date" min="${today}" value="${esc(q.returnDate || '')}" ${q.returnDate ? 'required' : ''}></label>
+          <label class="full req-return" ${q.returnDate ? '' : 'hidden'}>${t('fReturn')}<input name="returnDate" type="date" min="${today}" value="${esc(q.returnDate || '')}" ${q.returnDate ? 'required' : ''} data-time="returnTime"><input type="hidden" name="returnTime" value="${esc(q.returnTime || '')}"></label>
         </div>
 
         <span class="req-legend">${t('yourDetails')}</span>
@@ -416,20 +416,26 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       const v = n => f.elements[n].value.trim();
       const route = v('from') + ' → ' + v('to');
       const pax = paxText(v('pax'));
+      // date plus the chosen time of day, e.g. "vr 12 december 2026 · ochtend (06–12)"
+      const when = (d, tm) => niceDate(d) + (timeText(tm) ? ' · ' + timeText(tm) : '');
+      const out = when(v('date'), v('time')), back = when(v('returnDate'), v('returnTime'));
       const trip = f.elements.return.checked
-        ? t('roundTrip') + ' · ' + t('out') + ' ' + niceDate(v('date')) + ' · ' + t('back') + ' ' + niceDate(v('returnDate'))
-        : t('oneWay') + ' · ' + niceDate(v('date'));
+        ? t('roundTrip') + ' · ' + t('out') + ' ' + out + ' · ' + t('back') + ' ' + back
+        : t('oneWay') + ' · ' + out;
       const email = v('email');
       const ret = f.elements.return.checked;
       sendInBackground('Nieuwe vluchtaanvraag: ' + route + ' (' + pax + ')', {
-        'Soort': 'Nieuwe vlucht', 'Taal': LANG.toUpperCase(), 'Route': route, 'Reis': trip, 'Passagiers': pax,
+        'Soort': 'Nieuwe vlucht', 'Taal': LANG.toUpperCase(), 'Route': route, 'Reis': trip,
+        'Tijdstip heen': timeText(v('time')) || 'flexibel',
+        ...(ret ? { 'Tijdstip terug': timeText(v('returnTime')) || 'flexibel' } : {}),
+        'Passagiers': pax,
         'Naam': v('name'), 'E-mail': email,
         'Telefoon': v('phone') || '-', 'Opmerking': v('message') || '-',
         _replyto: email
       }, {
         title: t('requestSent'), thanks: t('doneThanksRequest', { name: v('name').split(' ')[0] }), legend: t('doneYourRequest'),
         rows: [[t('dRoute'), route], [t('dTrip'), ret ? t('roundTrip') : t('oneWay')],
-               [ret ? t('dOut') : t('dDeparture'), niceDate(v('date'))], [t('dBack'), ret ? niceDate(v('returnDate')) : ''],
+               [ret ? t('dOut') : t('dDeparture'), out], [t('dBack'), ret ? back : ''],
                [t('dPax'), pax], [t('dEmail'), email]],
         next: t('doneNextRequest'),
         link: { href: ROOT + (LANG === 'en' ? 'en/' : '') + 'empty-legs', text: t('doneSeeLegs') }
@@ -978,7 +984,9 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       e.preventDefault();
       openRequest({
         from: fromIn.value.trim(), to: toIn.value.trim(),
-        date: whenIn.type === 'date' ? whenIn.value : '', pax: paxIn.value
+        date: whenIn.type === 'date' ? whenIn.value : '', pax: paxIn.value,
+        // time of day picked under the calendar (hidden field added by dropdowns.js)
+        time: whenIn.type === 'date' && whenIn.value && form.elements.time ? form.elements.time.value : ''
       });
     });
   }
@@ -1001,6 +1009,8 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       trip.querySelectorAll('.trip-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
       trip.querySelectorAll('[data-only]').forEach(el => { el.hidden = el.dataset.only !== m; });
       trip.querySelector('.trip-go').textContent = m === 'new' ? t('requestFlight') : t('searchLegs');
+      // the date button shows the time of day only for a new request (empty legs have a fixed time)
+      [date, back].forEach(el => el.dispatchEvent(new Event('change')));
     }
     trip.querySelectorAll('.trip-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
     setMode(mode);
@@ -1014,7 +1024,10 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       const q = {
         from: trip.elements.from.value.trim(), to: trip.elements.to.value.trim(),
         date: dateValue(date), pax: trip.elements.pax.value,
-        returnDate: mode === 'new' ? dateValue(back) : ''
+        returnDate: mode === 'new' ? dateValue(back) : '',
+        // time of day picked under the calendar (hidden fields added by dropdowns.js)
+        time: mode === 'new' && dateValue(date) && trip.elements.time ? trip.elements.time.value : '',
+        returnTime: mode === 'new' && dateValue(back) && trip.elements.returnTime ? trip.elements.returnTime.value : ''
       };
       if (mode === 'new') { openRequest(q); return; }
       // empty legs: show the results on the empty legs page with these filters
