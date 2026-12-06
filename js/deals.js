@@ -1,7 +1,7 @@
 /* =====================================================================
    Empty legs.
 
-   The flights and airports come from the DutchJet Google Sheet (tabs "Website" and
+   The flights and airports come from the Dutch Jet Google Sheet (tabs "Website" and
    "Vliegvelden", published as CSV, see SHEET below): change a flight there and the site
    follows within a few minutes. The lists in this file are the back-up: they are used
    when the sheet cannot be read (no connection, Google down, the sheet unpublished).
@@ -192,7 +192,7 @@ function sheetFlights(rows){
 // Everything that shows flights runs after this: with the sheet's flights, or with the back-up list.
 const DEALS_READY = Promise.all([fetchCsv(SHEET_FLIGHTS), fetchCsv(SHEET_AIRPORTS).catch(() => [])])
   .then(([flights, airports]) => { sheetAirports(airports); LEGS = buildLegs(sheetFlights(flights)); })
-  .catch(err => { if (window.console) console.warn('DutchJet: Google Sheet not read, showing the flights from js/deals.js.', err); });
+  .catch(err => { if (window.console) console.warn('Dutch Jet: Google Sheet not read, showing the flights from js/deals.js.', err); });
 
 // the "SUPER DEAL" sticker (same wording in both languages)
 const SUPER_DEAL_HTML = '<span class="super-deal" aria-hidden="true"><b>SUPER</b><b>DEAL</b></span>';

@@ -73,7 +73,7 @@ document.addEventListener('invalid', e => {
     const email = form.elements.email.value.trim();
     const from = form.elements.from ? form.elements.from.value.trim() : '';
     const to = form.elements.to ? form.elements.to.value.trim() : '';
-    // the mail to DutchJet stays in Dutch, whatever language the visitor uses
+    // the mail to Dutch Jet stays in Dutch, whatever language the visitor uses
     const route = (from || to) ? (from || 'Overal') + ' → ' + (to || 'Overal') : 'Alle routes';
     btn.disabled = true; btn.textContent = t('send');
     sendRequest('Nieuwe deal-alert: ' + route, { 'Route': route, 'Taal': LANG.toUpperCase(), 'E-mail': email, _replyto: email })
