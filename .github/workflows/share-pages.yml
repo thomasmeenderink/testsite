@@ -1,0 +1,59 @@
+# Share pages for the empty legs (photo of the aircraft when a link is shared in WhatsApp etc.).
+# Every half hour GitHub reads the Google Sheet and makes a page for every new or changed flight.
+# Start it straight away: GitHub > Actions > "Deel-pagina's empty legs" > Run workflow.
+name: Deel-pagina's empty legs
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: share-pages
+  cancel-in-progress: false
+
+jobs:
+  share-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Pagina's maken
+        run: |
+          # puppeteer-core outside the site folder; run.mjs finds it through this link
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/share" puppeteer-core@23
+          ln -s "$RUNNER_TEMP/share/node_modules" .github/share/node_modules
+          node .github/share/run.mjs .
+          rm .github/share/node_modules
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          TZ: Europe/Amsterdam
+
+      - name: Opslaan en live zetten
+        run: |
+          git add deal en/deal images/share
+          if git diff --cached --quiet; then
+            echo "Geen nieuwe of gewijzigde vluchten."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Deel-pagina's empty legs bijgewerkt"
+          git push
+          # a push by this workflow does not always start the site build by itself
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || true
+        env:
+          GH_TOKEN: ${{ github.token }}
