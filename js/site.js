@@ -334,13 +334,74 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
   // To: the popular destinations first, then the Dutch and Belgian airports.
   // The lists keep this order; the dropdown only moves cities that start with the typed text to the top.
   const FROM_CITIES = t('fromCities'), TO_CITIES = t('toCities');
+  // More cities with an airport for private jets, as [English, Dutch]. They come after the lists
+  // above. A name in the other language is found too (typing "London" on the Dutch site shows "Londen").
+  const MORE_CITIES = [
+    // Netherlands, Belgium, Luxembourg
+    ['Maastricht', 'Maastricht'], ['Groningen', 'Groningen'], ['Lelystad', 'Lelystad'], ['Twente', 'Twente'],
+    ['Liège', 'Luik'], ['Kortrijk', 'Kortrijk'], ['Ostend', 'Oostende'], ['Charleroi', 'Charleroi'], ['Luxembourg', 'Luxemburg'],
+    // Germany
+    ['Düsseldorf', 'Düsseldorf'], ['Cologne', 'Keulen'], ['Frankfurt', 'Frankfurt'], ['Munich', 'München'], ['Hamburg', 'Hamburg'],
+    ['Berlin', 'Berlijn'], ['Stuttgart', 'Stuttgart'], ['Hanover', 'Hannover'], ['Nuremberg', 'Neurenberg'], ['Bremen', 'Bremen'],
+    ['Leipzig', 'Leipzig'], ['Dresden', 'Dresden'], ['Münster', 'Münster'], ['Dortmund', 'Dortmund'], ['Friedrichshafen', 'Friedrichshafen'],
+    ['Sylt', 'Sylt'], ['Mönchengladbach', 'Mönchengladbach'],
+    // United Kingdom and Ireland
+    ['London', 'Londen'], ['London Luton', 'Londen Luton'], ['London Farnborough', 'Londen Farnborough'], ['London Biggin Hill', 'Londen Biggin Hill'],
+    ['London Stansted', 'Londen Stansted'], ['London City', 'Londen City'], ['Manchester', 'Manchester'], ['Birmingham', 'Birmingham'],
+    ['Edinburgh', 'Edinburgh'], ['Glasgow', 'Glasgow'], ['Bristol', 'Bristol'], ['Leeds', 'Leeds'], ['Southampton', 'Southampton'],
+    ['Oxford', 'Oxford'], ['Cambridge', 'Cambridge'], ['Jersey', 'Jersey'], ['Guernsey', 'Guernsey'], ['Isle of Man', 'Isle of Man'],
+    ['Dublin', 'Dublin'], ['Shannon', 'Shannon'], ['Cork', 'Cork'], ['Belfast', 'Belfast'],
+    // France and Monaco
+    ['Paris Le Bourget', 'Parijs Le Bourget'], ['Lyon', 'Lyon'], ['Marseille', 'Marseille'], ['Bordeaux', 'Bordeaux'], ['Toulouse', 'Toulouse'],
+    ['Nantes', 'Nantes'], ['Lille', 'Lille'], ['Strasbourg', 'Straatsburg'], ['Montpellier', 'Montpellier'], ['Biarritz', 'Biarritz'],
+    ['Saint-Tropez', 'Saint-Tropez'], ['Toulon', 'Toulon'], ['Avignon', 'Avignon'], ['Deauville', 'Deauville'], ['La Rochelle', 'La Rochelle'],
+    ['Le Touquet', 'Le Touquet'], ['Courchevel', 'Courchevel'], ['Chambéry', 'Chambéry'], ['Megève', 'Megève'], ['Ajaccio', 'Ajaccio'],
+    ['Calvi', 'Calvi'], ['Figari', 'Figari'], ['Bastia', 'Bastia'], ['Monaco', 'Monaco'],
+    // Switzerland and Austria
+    ['Basel', 'Bazel'], ['Bern', 'Bern'], ['Lugano', 'Lugano'], ['St. Moritz', 'St. Moritz'], ['Gstaad', 'Gstaad'],
+    ['Vienna', 'Wenen'], ['Salzburg', 'Salzburg'], ['Innsbruck', 'Innsbruck'], ['Graz', 'Graz'], ['Linz', 'Linz'], ['Klagenfurt', 'Klagenfurt'],
+    // Italy and Malta
+    ['Rome', 'Rome'], ['Venice', 'Venetië'], ['Florence', 'Florence'], ['Pisa', 'Pisa'], ['Naples', 'Napels'], ['Bologna', 'Bologna'],
+    ['Turin', 'Turijn'], ['Verona', 'Verona'], ['Bergamo', 'Bergamo'], ['Genoa', 'Genua'], ['Cagliari', 'Cagliari'], ['Catania', 'Catania'],
+    ['Palermo', 'Palermo'], ['Bari', 'Bari'], ['Brindisi', 'Brindisi'], ['Lamezia Terme', 'Lamezia Terme'], ['Trieste', 'Triëst'], ['Malta', 'Malta'],
+    // Spain, Portugal and the Canary Islands
+    ['Madrid', 'Madrid'], ['Barcelona', 'Barcelona'], ['Valencia', 'Valencia'], ['Seville', 'Sevilla'], ['Alicante', 'Alicante'],
+    ['Bilbao', 'Bilbao'], ['San Sebastián', 'San Sebastián'], ['Girona', 'Girona'], ['Menorca', 'Menorca'], ['Marbella', 'Marbella'],
+    ['Gran Canaria', 'Gran Canaria'], ['Tenerife', 'Tenerife'], ['Lanzarote', 'Lanzarote'], ['Fuerteventura', 'Fuerteventura'],
+    ['Lisbon', 'Lissabon'], ['Porto', 'Porto'], ['Faro', 'Faro'], ['Madeira', 'Madeira'], ['Azores', 'Azoren'],
+    // Greece, Cyprus, Croatia, Montenegro and Turkey
+    ['Athens', 'Athene'], ['Thessaloniki', 'Thessaloniki'], ['Santorini', 'Santorini'], ['Crete', 'Kreta'], ['Heraklion', 'Heraklion'],
+    ['Chania', 'Chania'], ['Rhodes', 'Rhodos'], ['Corfu', 'Corfu'], ['Kos', 'Kos'], ['Zakynthos', 'Zakynthos'], ['Kefalonia', 'Kefalonia'],
+    ['Paros', 'Paros'], ['Skiathos', 'Skiathos'], ['Larnaca', 'Larnaca'], ['Paphos', 'Paphos'],
+    ['Split', 'Split'], ['Dubrovnik', 'Dubrovnik'], ['Zagreb', 'Zagreb'], ['Pula', 'Pula'], ['Zadar', 'Zadar'], ['Brač', 'Brač'],
+    ['Tivat', 'Tivat'], ['Podgorica', 'Podgorica'], ['Istanbul', 'Istanboel'], ['Antalya', 'Antalya'], ['Bodrum', 'Bodrum'], ['Dalaman', 'Dalaman'],
+    // Scandinavia, the Baltics and Iceland
+    ['Copenhagen', 'Kopenhagen'], ['Billund', 'Billund'], ['Aarhus', 'Aarhus'], ['Stockholm', 'Stockholm'], ['Gothenburg', 'Göteborg'],
+    ['Malmö', 'Malmö'], ['Oslo', 'Oslo'], ['Bergen', 'Bergen'], ['Tromsø', 'Tromsø'], ['Helsinki', 'Helsinki'], ['Rovaniemi', 'Rovaniemi'],
+    ['Reykjavik', 'Reykjavik'], ['Riga', 'Riga'], ['Tallinn', 'Tallinn'], ['Vilnius', 'Vilnius'],
+    // Central and Eastern Europe
+    ['Prague', 'Praag'], ['Budapest', 'Boedapest'], ['Warsaw', 'Warschau'], ['Krakow', 'Krakau'], ['Gdansk', 'Gdańsk'],
+    ['Bratislava', 'Bratislava'], ['Ljubljana', 'Ljubljana'], ['Bucharest', 'Boekarest'], ['Sofia', 'Sofia'], ['Belgrade', 'Belgrado'],
+    // Further away
+    ['Marrakech', 'Marrakech'], ['Casablanca', 'Casablanca'], ['Tangier', 'Tanger'], ['Agadir', 'Agadir'], ['Tunis', 'Tunis'],
+    ['Cairo', 'Caïro'], ['Sharm el-Sheikh', 'Sharm-el-Sheikh'], ['Tel Aviv', 'Tel Aviv'], ['Dubai', 'Dubai'], ['Abu Dhabi', 'Abu Dhabi'],
+    ['Doha', 'Doha'], ['Riyadh', 'Riyad'], ['Jeddah', 'Jeddah'], ['New York', 'New York'], ['Miami', 'Miami'], ['Curaçao', 'Curaçao'],
+    ['Aruba', 'Aruba'], ['Bonaire', 'Bonaire'], ['St. Maarten', 'Sint Maarten'], ['St. Barths', 'Saint-Barthélemy']
+  ];
+  const NL_SITE = (document.documentElement.lang || '').startsWith('nl');
+  const MORE = MORE_CITIES.map(p => NL_SITE ? p[1] : p[0]);
+  // the other language's name of a city, used only to find it (London ↔ Londen)
+  const OTHER_NAME = {};
+  MORE_CITIES.forEach(([en, nl]) => { if (en !== nl) OTHER_NAME[NL_SITE ? nl : en] = NL_SITE ? en : nl; });
+  [['Antwerp', 'Antwerpen'], ['Brussels', 'Brussel'], ['Geneva', 'Genève'], ['Paris', 'Parijs'], ['Milan', 'Milaan'], ['Zurich', 'Zürich']]
+    .forEach(([en, nl]) => { OTHER_NAME[NL_SITE ? nl : en] = NL_SITE ? en : nl; });
   const fillCities = (id, cities) => {
     let list = $(id);
     if (!list) { list = document.createElement('datalist'); list.id = id; document.body.appendChild(list); }
-    list.innerHTML = [...new Set(cities)].map(c => `<option value="${esc(c)}">`).join('');
+    list.innerHTML = [...new Set(cities)].map(c => `<option value="${esc(c)}"${OTHER_NAME[c] ? ` data-alt="${esc(OTHER_NAME[c])}"` : ''}>`).join('');
   };
-  fillCities('cityFromList', [...FROM_CITIES, ...TO_CITIES]);
-  fillCities('cityToList', [...TO_CITIES, ...FROM_CITIES]);
+  fillCities('cityFromList', [...FROM_CITIES, ...TO_CITIES, ...MORE]);
+  fillCities('cityToList', [...TO_CITIES, ...FROM_CITIES, ...MORE]);
 
   function closeButton(){
     modal.querySelector('.req-close').addEventListener('click', () => modal.close());

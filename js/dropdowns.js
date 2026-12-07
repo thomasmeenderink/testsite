@@ -13,6 +13,27 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   let uid = 0;
+  // Is the typed text (nearly) the start of this name? One typing error is allowed per 4 letters
+  // (at most 2): "maastrischt" still finds Maastricht, "barcalona" Barcelona.
+  function nearly(q, name){
+    const max = Math.min(2, Math.floor(q.length / 4));
+    for (const len of [q.length - 1, q.length, q.length + 1]) {
+      if (len < 1 || len > name.length) continue;
+      if (distance(q, name.slice(0, len)) <= max) return true;
+    }
+    return false;
+  }
+  // number of letters to add, remove, change or swap to turn a into b
+  function distance(a, b){
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
 
   /* ---------- one open list at a time, placed under (or above) its field ---------- */
   let current = null; // { panel, anchor, close }
@@ -190,16 +211,28 @@
       if (current) current.close();
     }
     function open(){
-      const all = source ? [...source.options].map(o => o.value) : [];
+      const all = source ? [...source.options].map(o => ({ name: o.value, alt: o.dataset.alt || '' })) : [];
       const q = fold(input.value.trim());
-      // cities that start with the typed text come first
-      const hits = all.filter(c => !q || fold(c).includes(q))
-        .sort((a, b) => (fold(a).startsWith(q) ? 0 : 1) - (fold(b).startsWith(q) ? 0 : 1))
-        .slice(0, 8);
+      // 0: the name starts with the typed text, 1: a word in it does, 2: it contains it,
+      // 3: its name in the other language matches, 4: close enough (a typing error), -1: no match
+      const rank = c => {
+        if (!q) return 0;
+        const n = fold(c.name), a = fold(c.alt);
+        if (n.startsWith(q)) return 0;
+        if (n.split(/[\s\-.]+/).some(w => w.startsWith(q))) return 1;
+        if (n.includes(q)) return 2;
+        if (a && a.split(/[\s\-.]+/).some(w => w.startsWith(q))) return 3;
+        if (q.length >= 4 && (nearly(q, n) || (a && nearly(q, a)))) return 4;
+        return -1;
+      };
+      const hits = all.map((c, i) => ({ c, i, r: rank(c) })).filter(x => x.r >= 0)
+        .sort((x, y) => x.r - y.r || x.i - y.i)
+        .slice(0, 8).map(x => x.c.name);
       if (!hits.length || (hits.length === 1 && fold(hits[0]) === q)) { if (current && current.anchor === input) current.close(); return; }
       const mark = c => {
         if (!q) return esc(c);
         const i = fold(c).indexOf(q);
+        if (i < 0) return esc(c);
         return esc(c.slice(0, i)) + '<mark>' + esc(c.slice(i, i + q.length)) + '</mark>' + esc(c.slice(i + q.length));
       };
       const panel = document.createElement('ul');
