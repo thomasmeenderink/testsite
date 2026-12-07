@@ -32,6 +32,24 @@ function sendRequest(subject, fields){
   });
 }
 
+// Private jets may no longer fly to or from Eindhoven Airport. As soon as a route field mentions it,
+// a notice appears (the request can still be sent: we then suggest an airport nearby).
+const NO_PRIVATE_JETS = /eindhoven|\bEHEH\b|\bEIN\b/i;
+function watchClosedAirports(inputs, place){
+  inputs = inputs.filter(Boolean);
+  if (!inputs.length) return;
+  const note = document.createElement('p');
+  note.className = 'route-note';
+  note.setAttribute('role', 'status');
+  note.hidden = true;
+  note.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span></span>';
+  note.querySelector('span').textContent = t('noEindhoven');
+  place(note);
+  const check = () => { note.hidden = !inputs.some(i => NO_PRIVATE_JETS.test(i.value)); };
+  inputs.forEach(i => ['input', 'change'].forEach(type => i.addEventListener(type, check)));
+  check();
+}
+
 // Required fields get an orange * after their label ("NAAM *"). Every form label gets the star;
 // CSS shows it only while the field inside is required, so a field that becomes required later
 // (the return date once "return flight" is ticked) gets its star by itself. Forms in pop-ups are
@@ -419,6 +437,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       </form>`;
 
     const f = modal.querySelector('form');
+    watchClosedAirports([f.elements.from, f.elements.to], note => f.querySelector('.req-fields').after(note));
     const ret = f.querySelector('.req-return');
     f.elements.return.addEventListener('change', () => {
       ret.hidden = !f.elements.return.checked;
@@ -996,6 +1015,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     whenIn.addEventListener('blur', () => { if (!whenIn.value) whenIn.type = 'text'; });
     paxIn.addEventListener('change', () => paxIn.classList.toggle('empty', !paxIn.value));
     $('sbSwap').addEventListener('click', () => { [fromIn.value, toIn.value] = [toIn.value, fromIn.value]; });
+    watchClosedAirports([fromIn, toIn], note => { note.classList.add('is-below-bar'); form.after(note); });
     form.addEventListener('submit', e => {
       e.preventDefault();
       openRequest({
@@ -1034,6 +1054,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     trip.querySelector('.trip-swap').addEventListener('click', () => {
       [trip.elements.from.value, trip.elements.to.value] = [trip.elements.to.value, trip.elements.from.value];
     });
+    watchClosedAirports([trip.elements.from, trip.elements.to], note => trip.querySelector('.trip-go').before(note));
 
     trip.addEventListener('submit', e => {
       e.preventDefault();

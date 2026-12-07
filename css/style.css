@@ -1590,3 +1590,15 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 
 /* --- charter page: aircraft illustrations on the class cards (white-background JPGs, navy tail and cheat lines) --- */
 .class-card .class-jet{ display:block; width: 100%; height: 72px; object-fit: contain; object-position: center bottom; margin: -10px 0 14px; }
+
+/* --- notice when a route mentions Eindhoven (no private jets there any more) --- */
+.route-note{
+  display:flex; align-items:flex-start; gap: 10px; margin: 14px 0 0; padding: 11px 14px;
+  background: #fff4ec; border: 1px solid #f6c7a8; border-radius: 10px;
+  font-family: 'Inter', sans-serif; font-size: 0.85rem; line-height: 1.45; color: var(--navy); text-align: left;
+}
+.route-note[hidden]{ display:none; }
+.route-note svg{ flex: none; margin-top: 1px; color: var(--accent); }
+.trip-card .route-note{ margin-top: 16px; }
+.req-body .route-note{ margin: 4px 0 18px; }
+.route-note.is-below-bar{ max-width: 760px; margin-top: 14px; }

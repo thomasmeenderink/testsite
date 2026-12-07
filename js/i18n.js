@@ -12,6 +12,7 @@ const STRINGS = {
     // general
     close: 'Close', send: 'Sending…', retry: 'Try again', anywhere: 'Anywhere', allRoutes: 'All routes',
     sendFailed: 'Sending failed. Please try again or email us at {email}.', sendFailedTitle: 'Not sent yet',
+    noEindhoven: 'Please note: private flights to and from Eindhoven Airport are no longer allowed. We are happy to suggest an airport nearby, such as Rotterdam, Maastricht or Antwerp.',
     passenger: 'passenger', passengers: 'passengers', paxCount: '{n} {word}', upTo: 'Up to {n}',
     upToPax: 'up to {n} passengers', choose: 'Choose', pax12: '12+',
     // sign-up
@@ -86,6 +87,7 @@ const STRINGS = {
   nl: {
     close: 'Sluiten', send: 'Versturen…', retry: 'Opnieuw proberen', anywhere: 'Overal', allRoutes: 'Alle routes',
     sendFailed: 'Versturen is niet gelukt. Probeer het opnieuw of mail ons via {email}.', sendFailedTitle: 'Nog niet verstuurd',
+    noEindhoven: 'Let op: van en naar Eindhoven Airport zijn geen privévluchten meer toegestaan. We stellen je graag een vliegveld in de buurt voor, zoals Rotterdam, Maastricht of Antwerpen.',
     passenger: 'passagier', passengers: 'passagiers', paxCount: '{n} {word}', upTo: 'Tot {n}',
     upToPax: 'tot {n} passagiers', choose: 'Kies', pax12: '12+',
     signedUp: 'Aangemeld ✓',
