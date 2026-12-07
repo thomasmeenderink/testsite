@@ -771,6 +771,9 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 .faq summary:hover{ color: var(--accent-hover); }
 .faq .answer{ color: var(--text-dim); padding: 0 44px 22px 0; max-width: 72ch; }
 .faq .answer p + p{ margin-top: 10px; }
+.faq .answer p + ul, .faq .answer ul + p{ margin-top: 10px; }
+.faq .answer ul{ padding-left: 20px; }
+.faq .answer li + li{ margin-top: 4px; }
 .faq-aside{ position: sticky; top: 100px; }
 
 /* --- contact --- */
