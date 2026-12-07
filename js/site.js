@@ -463,8 +463,10 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
   }
 
   /* ---------- pop-up: new flight request ---------- */
-  const paxOptions = sel => Array.from({ length: 19 }, (_, i) => String(i + 1))
+  // passengers 1 to max (19 for a new flight; for an empty leg, the seats on that jet)
+  const paxOptions = (sel, max = 19) => Array.from({ length: max }, (_, i) => String(i + 1))
     .map(n => `<option value="${n}" ${n === String(sel) ? 'selected' : ''}>${n}</option>`).join('');
+  const seatsOf = l => (l && l.seats > 0 ? l.seats : 19);
 
   function openRequest(q){
     q = q || {};
@@ -590,7 +592,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
           <label>${t('fName')}<input name="name" required placeholder="${t('phName')}" autocomplete="name"></label>
           <label>${t('fEmail')}<input name="email" type="email" required placeholder="${t('phEmail')}" autocomplete="email"></label>
           <label>${t('fPhone')}<input name="phone" type="tel" placeholder="${t('phPhone')}" autocomplete="tel"></label>
-          <label>${t('fPax')}<select name="pax" required>${paxOptions(q.pax || '1')}</select></label>
+          <label>${t('fPax')}<select name="pax" required>${paxOptions(Math.min(+q.pax || 1, seatsOf(found[0])), seatsOf(found[0]))}</select></label>
           <label class="full">${t('fNote')}<textarea name="message" placeholder="${t('phNoteLeg')}"></textarea></label>
         </div>
         <button type="submit" class="req-submit">${t('reserveLeg')}</button>
@@ -598,6 +600,13 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       </form>`;
     const f = modal.querySelector('form');
     closeButton();
+    // another flight chosen: the passenger list goes up to the seats on that jet
+    f.querySelectorAll('input[name="choice"]').forEach(r => r.addEventListener('change', () => {
+      const sel = f.elements.pax, max = seatsOf(found[+r.value]);
+      const keep = Math.min(+sel.value || 1, max);
+      sel.innerHTML = paxOptions(keep, max);
+      sel.value = String(keep);
+    }));
     f.addEventListener('submit', ev => {
       ev.preventDefault();
       if (!f.reportValidity()) return;
@@ -684,7 +693,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
           <label>${t('fName')}<input name="name" required placeholder="${t('phName')}" autocomplete="name"></label>
           <label>${t('fEmail')}<input name="email" type="email" required placeholder="${t('phEmail')}" autocomplete="email"></label>
           <label>${t('fPhone')}<input name="phone" type="tel" placeholder="${t('phPhone')}" autocomplete="tel"></label>
-          <label>${t('fPax')}<select name="pax" required>${paxOptions('1')}</select></label>
+          <label>${t('fPax')}<select name="pax" required>${paxOptions('1', seats < 99 ? seats : 19)}</select></label>
           <label class="full">${t('fNote')}<textarea name="message" placeholder="${t('phNoteLeg')}"></textarea></label>
         </div>
         <button type="submit" class="req-submit">${t('comboSubmit', { price: euro(price) })}</button>
