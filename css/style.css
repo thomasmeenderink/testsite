@@ -1707,3 +1707,24 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 .trip-card .route-note{ margin-top: 16px; }
 .req-body .route-note{ margin: 4px 0 18px; }
 .route-note.is-below-bar{ max-width: 760px; margin-top: 14px; }
+
+/* ---------- WhatsApp: footer icon and the floating button bottom right ---------- */
+.footer-social .wa-fill{ fill: currentColor; stroke: none; }
+.wa-float{
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  width: 56px; height: 56px; border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  background: #25D366; color: #fff;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.wa-float svg{ width: 30px; height: 30px; fill: currentColor; }
+.wa-float:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.26); }
+.wa-float:focus-visible{ outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px){
+  .wa-float{ right: 14px; bottom: 14px; width: 52px; height: 52px; }
+  .wa-float svg{ width: 28px; height: 28px; }
+}
+/* keep "back to top" in the bottom footer row clear of the button */
+.footer-bottom{ padding-right: 72px; }
+@media print{ .wa-float{ display:none; } }
