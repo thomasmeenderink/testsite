@@ -125,7 +125,10 @@ let LEGS = buildLegs(DEALS);
 const SHEET = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSGPx9Y-srCtwBNyIEEzn4kJOB4ZsHVYLxDGTfauwO9TV2RZWoFlM_on1qow5bAvFk9lS3K_Z7foXOV/pub?single=true&output=csv&gid=';
 const SHEET_FLIGHTS = SHEET + '195951321';   // tab "Website"
 const SHEET_AIRPORTS = SHEET + '223273187';  // tab "Vliegvelden"
-const SHEET_TIMEOUT_MS = 4000;               // longer than this: show the back-up list
+// Google sometimes takes a few seconds to answer. Wait up to SHEET_TIMEOUT_MS; after that, show the
+// flights this browser last read from the sheet (up to SHEET_KEEP_DAYS old), and only then the back-up list.
+const SHEET_TIMEOUT_MS = 10000;
+const SHEET_KEEP_DAYS = 14;
 
 // CSV as Google writes it: commas, quotes around values that contain commas, quotes or line breaks
 function parseCsv(text){
@@ -152,9 +155,23 @@ function fetchCsv(url){
   const late = new Promise((_, reject) => { timer = setTimeout(() => { if (ctrl) ctrl.abort(); reject(new Error('sheet timeout')); }, SHEET_TIMEOUT_MS); });
   const read = fetch(url, ctrl ? { signal: ctrl.signal } : {})
     .then(r => { if (!r.ok) throw new Error('sheet ' + r.status); return r.text(); })
-    .then(text => { if (/^\s*</.test(text)) throw new Error('sheet tab not published'); return parseCsv(text); });
-  return Promise.race([read, late]).finally(() => clearTimeout(timer));
+    .then(text => {
+      if (/^\s*</.test(text)) throw new Error('sheet tab not published');
+      const rows = parseCsv(text);
+      try { localStorage.setItem(cacheKey(url), JSON.stringify({ at: Date.now(), text })); } catch (e) {}
+      return rows;
+    });
+  return Promise.race([read, late]).finally(() => clearTimeout(timer))
+    .catch(err => {
+      // the sheet did not answer (in time): use what this browser read from it before, if recent
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey(url)) || 'null');
+        if (saved && Date.now() - saved.at < SHEET_KEEP_DAYS * 864e5) return parseCsv(saved.text);
+      } catch (e) {}
+      throw err;
+    });
 }
+const cacheKey = url => 'dutchjet-sheet-' + url.split('gid=')[1];
 // sheet rows -> the same shape as the DEALS list above
 const CLASS_KEYS = { 'light jet': 'light', 'light': 'light', 'midsize': 'midsize', 'super-midsize': 'super-midsize', 'heavy jet': 'heavy', 'heavy': 'heavy' };
 const isYes = v => /^(ja|yes|y|true|x|1)$/i.test(v || '');
