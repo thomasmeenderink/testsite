@@ -230,9 +230,9 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 .deals-nav button.is-off{ opacity: 0.35; cursor: default; background: var(--white); border-color: var(--panel-line); color: var(--navy); }
 .deals-foot{ display:flex; justify-content:center; margin-top: 12px; }
 @media (min-width: 641px){
-  /* larger screens: the link sits top right, just before the arrows, in line with the title */
+  /* larger screens: the link to all empty legs top right, next to the title; the arrows and dots under the cards */
   #deals{
-    display:grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 28px; align-items: end;
+    display:grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end;
     /* same 1180px content width as the other sections */
     padding-left: max(6vw, calc((100% - 1180px) / 2)); padding-right: max(6vw, calc((100% - 1180px) / 2));
   }
@@ -240,7 +240,7 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
   .deals-head{ display: contents; }
   .deals-head > div:first-child{ grid-column: 1; grid-row: 1; margin-bottom: 44px; }
   .deals-foot{ grid-column: 2; grid-row: 1; margin: 0 0 50px; }
-  .deals-nav{ grid-column: 3; grid-row: 1; margin-bottom: 44px; }
+  .deals-nav{ grid-column: 1 / -1; grid-row: 3; justify-self: center; margin-top: 4px; }
   #deals .deals-grid{ grid-column: 1 / -1; grid-row: 2; min-width: 0; width: 100%; }
 }
 .deals-all{
