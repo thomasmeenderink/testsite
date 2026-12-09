@@ -1489,3 +1489,18 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
   // filters handed over from the homepage search are filled in after this script: summarise again
   DEALS_READY.then(() => setTimeout(summary, 0));
 })();
+
+/* ---------- WhatsApp: floating button bottom right on every page ---------- */
+// Opens a chat with 020 550 0532 with a greeting already typed in the visitor's language.
+(function(){
+  const link = document.querySelector('.footer-social .wa-link');
+  if (!link) return;
+  const a = document.createElement('a');
+  a.className = 'wa-float';
+  a.href = link.getAttribute('href');
+  a.target = '_blank'; a.rel = 'noopener';
+  const label = LANG === 'nl' ? 'Stuur ons een WhatsApp-bericht' : 'Send us a WhatsApp message';
+  a.setAttribute('aria-label', label); a.title = label;
+  a.innerHTML = link.querySelector('svg').outerHTML;
+  document.body.appendChild(a);
+})();
