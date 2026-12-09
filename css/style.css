@@ -235,9 +235,10 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
   .deals-head{ display: contents; }
   .deals-head > div:first-child{ order: 1; margin-bottom: 24px; }
   #deals .deals-grid{ order: 2; padding-bottom: 20px; min-width: 0; width: 100%; }
-  .deals-nav{ order: 3; justify-content: center; gap: 16px; }
-  .deals-nav button{ width: 42px; height: 42px; box-shadow: 0 2px 8px rgba(30,46,61,0.08); }
-  .deals-foot{ order: 4; margin-top: 22px; width: 100%; }
+  /* swiping is enough on a phone (the next card peeks in): only the dots stay, to show where you are */
+  .deals-nav{ order: 3; justify-content: center; }
+  .deals-nav button{ display: none; }
+  .deals-foot{ order: 4; margin-top: 24px; width: 100%; }
   .deals-foot .btn{ width: 100%; justify-content: center; }
 }
 .deals-grid{
