@@ -1316,8 +1316,8 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       <div class="req-fields">
         <label>${L.from}<input name="from${n}" required list="cityFromList" placeholder="${L.phFrom}"></label>
         <label>${L.to}<input name="to${n}" required list="cityToList" placeholder="${L.phTo}"></label>
-        <label>${L.date}<input name="date${n}" type="date" required min="${today}"></label>
-        ${n === 1 ? `<label class="gc-return">${L.ret}<input name="returnDate" type="date" min="${today}"></label>` : ''}
+        <label>${L.date}<input name="date${n}" type="date" required min="${today}" data-time="time${n}"><input type="hidden" name="time${n}"></label>
+        ${n === 1 ? `<label class="gc-return">${L.ret}<input name="returnDate" type="date" min="${today}" data-time="returnTime"><input type="hidden" name="returnTime"></label>` : ''}
       </div>`;
     legs.appendChild(leg);
     const rm = leg.querySelector('.gc-remove');
@@ -1383,6 +1383,8 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       };
       put('from1', s.from.value.trim());
       put('to1', s.to.value.trim());
+      // the time first: the date button shows it as soon as the date is set
+      put('time1', s.date.value && s.time ? s.time.value : '');
       put('date1', /^\d{4}-\d{2}-\d{2}$/.test(s.date.value) ? s.date.value : '');
       put('pax', s.pax.value.trim());
       openModal();
@@ -1424,9 +1426,9 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     const fields = { 'Soort': 'Groepscharter', 'Taal': LANG.toUpperCase(), 'Soort reis': v('tripType') };
     [...legs.children].forEach((leg, i) => {
       const n = i + 1;
-      fields['Vlucht ' + n] = `${v('from' + n)} → ${v('to' + n)} · ${d("date" + n)}`;
+      fields['Vlucht ' + n] = `${v('from' + n)} → ${v('to' + n)} · ${d("date" + n)}${v('time' + n) ? ' ' + v('time' + n) : ''}`;
     });
-    if (!legs.querySelector('.gc-return').hidden) fields["Retourdatum"] = d("returnDate");
+    if (!legs.querySelector('.gc-return').hidden) fields["Retourdatum"] = d("returnDate") + (v('returnTime') ? ' ' + v('returnTime') : '');
     const extras = [...form.querySelectorAll('input[name="extras"]:checked')].map(c => c.value);
     Object.assign(fields, {
       'Aantal personen': v('pax'), 'Soort groep': v('groupType'), 'Bagage': v('baggage'),
