@@ -102,7 +102,7 @@
         </div>
         <div class="tf-row">
           <label class="sb-field"><span>DATE</span><input name="date" type="text" data-date data-time="time" placeholder="Choose date"></label>
-          <label class="sb-field"><span>PEOPLE</span><input name="pax" type="number" inputmode="numeric" min="20" max="999" placeholder="20 or more"></label>
+          <label class="sb-field"><span>PEOPLE</span><select name="pax"><option value="">Number of people</option><option value="20–30">20–30 people</option><option value="31–50">31–50 people</option><option value="51–75">51–75 people</option><option value="76–100">76–100 people</option><option value="101–150">101–150 people</option><option value="151–200">151–200 people</option><option value="More than 200">More than 200</option></select></label>
         </div>
       </div>
       <button type="submit" class="gc-go">Continue your request →</button>
@@ -117,8 +117,8 @@
     <div class="cards four">
       <div class="card">
         <div class="card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div>
-        <h3>Corporate &amp; incentives</h3>
-        <p>Company outings, incentive trips, conferences and product launches. The whole group arrives together and rested.</p>
+        <h3>Companies</h3>
+        <p>Company outings, staff trips, conferences and product launches. The whole group arrives together and rested.</p>
       </div>
       <div class="card">
         <div class="card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10l-5 0M3 10h5M15 21l-.5-6.5M9 21l.5-6.5"/></svg></div>
@@ -250,11 +250,11 @@
 
       <span class="req-legend">YOUR GROUP</span>
       <div class="req-fields">
-        <label>NUMBER OF PEOPLE<input name="pax" type="number" inputmode="numeric" min="20" max="999" required placeholder="E.g. 60"></label>
+        <label>NUMBER OF PEOPLE<select name="pax" required><option value="">Choose</option><option value="20–30">20–30 people</option><option value="31–50">31–50 people</option><option value="51–75">51–75 people</option><option value="76–100">76–100 people</option><option value="101–150">101–150 people</option><option value="151–200">151–200 people</option><option value="More than 200">More than 200</option></select></label>
         <label>TYPE OF GROUP
           <select name="groupType" required>
             <option value="">Choose</option>
-            <option value="Corporate or incentive">Corporate or incentive</option>
+            <option value="Company">Company</option>
             <option value="Sports team or club">Sports team or club</option>
             <option value="Event or wedding">Event or wedding</option>
             <option value="Tour operator">Tour operator</option>
@@ -387,7 +387,7 @@
 <script src="../js/i18n.js?v=140404c1"></script>
 <script src="../js/deals.js?v=7b643bfc"></script>
 <script src="../js/site.js?v=e6b96ff1"></script>
-<script src="../js/dropdowns.js?v=b395622b"></script>
+<script src="../js/dropdowns.js?v=e33b5509"></script>
 
 </body>
 </html>

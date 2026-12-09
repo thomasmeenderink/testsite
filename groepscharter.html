@@ -102,7 +102,7 @@
         </div>
         <div class="tf-row">
           <label class="sb-field"><span>DATUM</span><input name="date" type="text" data-date data-time="time" placeholder="Kies datum"></label>
-          <label class="sb-field"><span>PERSONEN</span><input name="pax" type="number" inputmode="numeric" min="20" max="999" placeholder="20 of meer"></label>
+          <label class="sb-field"><span>PERSONEN</span><select name="pax"><option value="">Aantal personen</option><option value="20–30">20–30 personen</option><option value="31–50">31–50 personen</option><option value="51–75">51–75 personen</option><option value="76–100">76–100 personen</option><option value="101–150">101–150 personen</option><option value="151–200">151–200 personen</option><option value="Meer dan 200">Meer dan 200</option></select></label>
         </div>
       </div>
       <button type="submit" class="gc-go">Verder met je aanvraag →</button>
@@ -117,8 +117,8 @@
     <div class="cards four">
       <div class="card">
         <div class="card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div>
-        <h3>Bedrijven &amp; incentives</h3>
-        <p>Teamuitjes, incentive-reizen, congressen en productlanceringen. De hele groep komt tegelijk en uitgerust aan.</p>
+        <h3>Bedrijven</h3>
+        <p>Teamuitjes, personeelsreizen, congressen en productlanceringen. De hele groep komt tegelijk en uitgerust aan.</p>
       </div>
       <div class="card">
         <div class="card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10l-5 0M3 10h5M15 21l-.5-6.5M9 21l.5-6.5"/></svg></div>
@@ -250,11 +250,11 @@
 
       <span class="req-legend">JULLIE GROEP</span>
       <div class="req-fields">
-        <label>AANTAL PERSONEN<input name="pax" type="number" inputmode="numeric" min="20" max="999" required placeholder="Bijv. 60"></label>
+        <label>AANTAL PERSONEN<select name="pax" required><option value="">Kies</option><option value="20–30">20–30 personen</option><option value="31–50">31–50 personen</option><option value="51–75">51–75 personen</option><option value="76–100">76–100 personen</option><option value="101–150">101–150 personen</option><option value="151–200">151–200 personen</option><option value="Meer dan 200">Meer dan 200</option></select></label>
         <label>SOORT GROEP
           <select name="groupType" required>
             <option value="">Kies</option>
-            <option value="Bedrijf of incentive">Bedrijf of incentive</option>
+            <option value="Bedrijf">Bedrijf</option>
             <option value="Sportteam of club">Sportteam of club</option>
             <option value="Event of bruiloft">Event of bruiloft</option>
             <option value="Reisorganisatie">Reisorganisatie</option>
@@ -387,6 +387,6 @@
 <script src="js/i18n.js?v=140404c1"></script>
 <script src="js/deals.js?v=7b643bfc"></script>
 <script src="js/site.js?v=e6b96ff1"></script>
-<script src="js/dropdowns.js?v=b395622b"></script>
+<script src="js/dropdowns.js?v=e33b5509"></script>
 </body>
 </html>
