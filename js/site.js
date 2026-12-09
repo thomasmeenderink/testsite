@@ -1447,7 +1447,7 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       <h3>${L.sent}</h3>
       <p>${esc(L.thanks.replace('{name}', v('name')).replace('{email}', v('email')))}</p>`;
     form.appendChild(done);
-    form.scrollIntoView({ block: 'start' });
+    if (dlg && dlg.open) dlg.scrollTop = 0; else form.scrollIntoView({ block: 'start' });
     sendRequest(`Groepscharter: ${v('pax')} personen, ${v('from1')} → ${v('to1')} (${v('name')})`, fields)
       .then(() => { fieldsShown.forEach(el => el.remove()); })
       .catch(() => {

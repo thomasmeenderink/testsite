@@ -497,6 +497,8 @@ html:has(.req-modal[open]){ overflow: hidden; }
 }
 .req-fields .req-check input{ width: 18px; height: 18px; padding: 0; accent-color: var(--accent); }
 .req-fields [hidden]{ display: none; }
+/* while a request is being sent, the filled-in fields are hidden and only the thank-you shows */
+.contact-form > [hidden]{ display: none !important; }
 .req-modal .req-submit{ width: 100%; margin-top: 18px; padding: 15px; font-size: 0.95rem; }
 .req-note{ color: var(--text-dim); font-size: 0.76rem; margin-top: 12px; }
 .req-note.error{ color: #c0392b; }
