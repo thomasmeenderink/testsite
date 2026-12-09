@@ -82,7 +82,7 @@
     <div>
       <div class="crumbs"><a href="./">Home</a> / Groepscharter</div>
       <h1>Een heel vliegtuig voor <em>je groep</em></h1>
-      <p class="hero-lead">Met je team, club, bedrijf of gezelschap samen op reis, op jullie eigen tijd en route. Wij charteren een vliegtuig dat past bij je groep, van 20 tot 200+ personen.</p>
+      <p class="hero-lead">Met je team, club, bedrijf of gezelschap samen op reis, op jullie eigen tijd en route. Wij verzorgen de complete vlucht, met een vliegtuig dat past bij je groep van 20 tot 200+ personen.</p>
       <div class="hero-stats">
         <div><strong>20–200+</strong><span>passagiers per vlucht</span></div>
         <div><strong>Eigen</strong><span>vertrektijd en route</span></div>
@@ -100,7 +100,7 @@
         </div>
         <div class="tf-row">
           <label class="sb-field"><span>DATUM</span><input name="date" type="text" data-date data-time="time" placeholder="Kies datum"></label>
-          <label class="sb-field"><span>PERSONEN</span><select name="pax"><option value="">Aantal personen</option><option value="20–30">20–30 personen</option><option value="31–50">31–50 personen</option><option value="51–75">51–75 personen</option><option value="76–100">76–100 personen</option><option value="101–150">101–150 personen</option><option value="151–200">151–200 personen</option><option value="Meer dan 200">Meer dan 200</option></select></label>
+          <label class="sb-field"><span>PERSONEN</span><input name="pax" type="number" inputmode="numeric" min="20" max="999" placeholder="Bijv. 60"></label>
         </div>
       </div>
       <button type="submit" class="gc-go">Verder met je aanvraag →</button>
@@ -178,7 +178,7 @@
       <p><strong>Samen reizen.</strong> De hele groep zit in één vliegtuig. Niemand mist een aansluiting en iedereen komt tegelijk aan.</p>
       <p><strong>Jullie schema.</strong> Jij kiest de vertrektijd en de route, direct en zonder overstap. Ook naar bestemmingen waar geen lijnvlucht naartoe gaat.</p>
       <p><strong>Alles mee.</strong> Extra bagage, sportmateriaal of apparatuur regel je in één keer.</p>
-      <p><strong>Alles via één partij.</strong> Wij regelen het vliegtuig, de tijden en de extra's met de maatschappij. Jij hebt één vaste contactpersoon, van aanvraag tot landing.</p>
+      <p><strong>Alles via één partij.</strong> Wij verzorgen het vliegtuig, de tijden en de extra's. Jij hebt één vaste contactpersoon, van aanvraag tot landing.</p>
     </div>
     <div class="photo"><img src="images/voordeel-bagage.webp" alt="Vliegtuig klaar voor vertrek bij zonsondergang" loading="lazy"></div>
   </div>
@@ -187,7 +187,7 @@
 <section class="section-grey">
   <div>
     <h2 class="section-title">Extra's <em>op maat</em></h2>
-    <p class="section-lead">Maak de reis compleet. Geef je wensen door in je aanvraag; wat mogelijk is, verschilt per maatschappij en vliegveld.</p>
+    <p class="section-lead">Wij verzorgen ook alles rondom de vlucht. Geef je wensen door in je aanvraag; wat mogelijk is, verschilt per maatschappij en vliegveld.</p>
     <div class="cards gc-extras">
       <div class="card"><h3>Catering</h3><p>Een menu aan boord dat past bij je groep, van een snelle lunch tot een feestelijk diner.</p></div>
       <div class="card"><h3>Eigen check-in</h3><p>Een aparte incheckbalie of een VIP-terminal, zodat de groep snel en rustig vertrekt.</p></div>
@@ -204,8 +204,8 @@
     <h2 class="section-title">Van aanvraag naar <em>vertrek</em></h2>
     <div class="cards four">
       <div class="card"><div class="card-num">01</div><h3>Aanvraag</h3><p>Je vertelt ons de route, data, groepsgrootte en wensen via het formulier.</p></div>
-      <div class="card"><div class="card-num">02</div><h3>Voorstel</h3><p>We zoeken passende toestellen en sturen je een voorstel met prijs en voorwaarden.</p></div>
-      <div class="card"><div class="card-num">03</div><h3>Bevestiging</h3><p>Ga je akkoord, dan leggen we de vlucht en de extra's vast met de maatschappij.</p></div>
+      <div class="card"><div class="card-num">02</div><h3>Voorstel</h3><p>We zoeken een passend toestel en sturen je een voorstel met prijs en voorwaarden.</p></div>
+      <div class="card"><div class="card-num">03</div><h3>Bevestiging</h3><p>Ga je akkoord, dan verzorgen wij de rest: de vlucht, de extra's en alles eromheen.</p></div>
       <div class="card"><div class="card-num">04</div><h3>Vertrek</h3><p>Je vaste contactpersoon houdt je op de hoogte tot de groep is geland.</p></div>
     </div>
   </div>
@@ -248,7 +248,7 @@
 
       <span class="req-legend">JULLIE GROEP</span>
       <div class="req-fields">
-        <label>AANTAL PERSONEN<select name="pax" required><option value="">Kies</option><option value="20–30">20–30 personen</option><option value="31–50">31–50 personen</option><option value="51–75">51–75 personen</option><option value="76–100">76–100 personen</option><option value="101–150">101–150 personen</option><option value="151–200">151–200 personen</option><option value="Meer dan 200">Meer dan 200</option></select></label>
+        <label>AANTAL PERSONEN<input name="pax" type="number" inputmode="numeric" min="20" max="999" required placeholder="Bijv. 60"></label>
         <label>SOORT GROEP
           <select name="groupType" required>
             <option value="">Kies</option>
@@ -376,7 +376,7 @@
 
 <script src="js/i18n.js?v=140404c1"></script>
 <script src="js/deals.js?v=7b643bfc"></script>
-<script src="js/site.js?v=e6b96ff1"></script>
+<script src="js/site.js?v=0a6d2c0d"></script>
 <script src="js/dropdowns.js?v=e33b5509"></script>
 </body>
 </html>

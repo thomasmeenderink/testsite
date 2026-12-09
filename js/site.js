@@ -90,7 +90,8 @@ document.addEventListener('invalid', e => {
   let msg = t('vInvalid');
   if (v.valueMissing) msg = el.tagName === 'SELECT' ? t('vSelect') : el.type === 'checkbox' ? t('vCheck') : t('vRequired');
   else if (v.typeMismatch && el.type === 'email') msg = t('vEmail');
-  else if (v.rangeUnderflow && el.min) msg = t('vDateMin', { date: new Date(el.min + 'T00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) });
+  else if (v.rangeUnderflow && el.type === 'number') msg = LANG === 'nl' ? `Vul minimaal ${el.min} in.` : `Enter at least ${el.min}.`;
+  else if (v.rangeUnderflow && el.min) msg =t('vDateMin', { date: new Date(el.min + 'T00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) });
   el.setCustomValidity(msg);
 }, true);
 ['input', 'change'].forEach(type => document.addEventListener(type, e => {
