@@ -871,6 +871,9 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 }
 .dt-bar strong{ display:block; font-size: 1.6rem; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .dt-bar small{ color: var(--text-dim); font-size: 0.82rem; }
+.dt-bar > div{ min-width: 0; flex: 1; }
+.dt-bar small i{ font-style: normal; }
+.req-modal .dt-bar .dt-book{ flex: none; white-space: nowrap; }
 .req-modal .dt-book{ padding: 15px 28px; font-size: 0.88rem; letter-spacing: 0.08em; box-shadow: 0 8px 20px rgba(240,108,37,0.3); }
 @media (max-width: 860px){
   .dt-top{ grid-template-columns: minmax(0, 1fr); }
@@ -883,6 +886,14 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
   .dt-mid{ min-width: 70px; }
   .dt-route strong{ font-size: 1rem; }
   .req-modal .dt-book{ padding: 14px 18px; }
+  /* small screens: price on one line, then passengers and price per person each on their own line */
+  .dt-bar{ gap: 12px; }
+  .dt-bar strong{ font-size: 1.25rem; }
+  .dt-bar .dt-price{ flex-wrap: wrap; column-gap: 6px; row-gap: 0; white-space: nowrap; }
+  .dt-bar .dt-price s{ font-size: 0.85rem; }
+  .req-modal .dt-bar .dt-book{ padding: 13px 14px; letter-spacing: 0.04em; }
+  .dt-bar small span{ display: block; }
+  .dt-bar small i{ display: none; }
 }
 /* soften the OpenStreetMap colours so the route stands out */
 .dt-map .leaflet-tile-pane{ filter: saturate(0.55) brightness(1.04); }
