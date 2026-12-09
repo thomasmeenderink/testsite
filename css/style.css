@@ -1720,6 +1720,8 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 }
 .wa-float svg{ width: 30px; height: 30px; fill: currentColor; }
 .wa-float:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.26); }
+.wa-float.is-hidden{ opacity: 0; transform: scale(0.8); pointer-events: none; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+.wa-float{ transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease, visibility 0s; }
 .wa-float:focus-visible{ outline: 3px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 600px){
   .wa-float{ right: 14px; bottom: 14px; width: 52px; height: 52px; }
