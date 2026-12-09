@@ -1503,4 +1503,18 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
   a.setAttribute('aria-label', label); a.title = label;
   a.innerHTML = link.querySelector('svg').outerHTML;
   document.body.appendChild(a);
+  // On phones and tablets the button would sit on top of the request block at the top of the page
+  // (home, private jet, group charter), so it steps aside while that block is on screen.
+  const blocks = [...document.querySelectorAll('.page-hero .trip-card, .hero .trip-card, .gc-start')];
+  if (blocks.length && 'IntersectionObserver' in window) {
+    const small = window.matchMedia('(max-width: 900px)');
+    const seen = new Set();
+    const update = () => a.classList.toggle('is-hidden', small.matches && seen.size > 0);
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      update();
+    });
+    blocks.forEach(b => io.observe(b));
+    small.addEventListener('change', update);
+  }
 })();
