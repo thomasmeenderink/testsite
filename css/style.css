@@ -857,6 +857,9 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 .gc-start input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
 @media (max-width: 900px){ .gc-start{ max-width: none; justify-self: stretch; } }
 @media (max-width: 480px){ .gc-start{ padding: 20px 16px 18px; } }
+.gc-modal{ width: min(640px, calc(100% - 32px)); }
+.gc-modal .gc-form{ box-shadow: none; border-radius: 0; padding: 24px 28px 28px; }
+@media (max-width: 480px){ .gc-modal .gc-form{ padding: 20px 18px 24px; } .gc-modal .req-head{ padding: 22px 60px 18px 20px; } }
 .gc-hero .hero-stats{ margin-top: 34px; }
 .gc-small{ margin-top: 26px; color: var(--text-dim); font-size: 0.92rem; }
 .gc-small a, .gc-lead a{ color: var(--accent-hover); font-weight: 600; }

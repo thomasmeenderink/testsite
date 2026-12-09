@@ -1385,9 +1385,36 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
       put('to1', s.to.value.trim());
       put('date1', /^\d{4}-\d{2}-\d{2}$/.test(s.date.value) ? s.date.value : '');
       put('pax', s.pax.value.trim());
-      form.closest('section').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      openModal();
     });
   }
+
+  // The full form opens in a pop-up (from the short form at the top and the buttons marked data-gc-open).
+  // It is the same form as further down the page: it moves into the pop-up and back when the pop-up closes.
+  const home = document.createComment('group form');
+  form.before(home);
+  let dlg = null;
+  function openModal(){
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.className = 'req-modal gc-modal';
+      dlg.setAttribute('aria-labelledby', 'gcTitle');
+      dlg.innerHTML = NL
+        ? `<div class="req-head"><span class="req-badge">GROEPSCHARTER</span><h3 id="gcTitle">Vraag een <em>groepsofferte</em> aan</h3><p>Vul in wat je weet. Je ontvangt eerst een vrijblijvend voorstel.</p><button type="button" class="req-close" aria-label="${t('close')}">×</button></div>`
+        : `<div class="req-head"><span class="req-badge">GROUP CHARTER</span><h3 id="gcTitle">Request a <em>group quote</em></h3><p>Fill in what you know. You receive a proposal first, free of obligation.</p><button type="button" class="req-close" aria-label="${t('close')}">×</button></div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('.req-close').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => home.after(form));
+    }
+    dlg.appendChild(form);
+    dlg.scrollTop = 0;
+    if (!dlg.open) dlg.showModal();
+    // straight to the first field that still needs an answer
+    const next = ['from1', 'to1', 'pax'].map(n => form.elements[n]).find(el => el && !el.value);
+    if (next) next.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-gc-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openModal(); }));
 
   form.addEventListener('submit', e => {
     e.preventDefault();
