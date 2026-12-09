@@ -73,7 +73,7 @@ new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n
 
 // Homepage and charter page on phones and tablets: the header photo ends where the request form starts (see .hero-bg in style.css)
 document.querySelectorAll('.hero, .page-hero').forEach(hero => {
-  const card = hero.querySelector('.trip-card');
+  const card = hero.querySelector('.trip-card, .gc-start');
   if (!card || !hero.querySelector('.hero-bg, .page-hero-bg')) return;
   const size = () => hero.style.setProperty('--hero-photo-h', Math.round(card.getBoundingClientRect().top - hero.getBoundingClientRect().top) + 'px');
   size();
@@ -1367,6 +1367,27 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
     if (last) last.focus();
   });
   addLeg();
+
+  // the short form at the top of the page: its answers go into the full form below, which then scrolls into view
+  const start = document.getElementById('gcStart');
+  if (start) {
+    const s = start.elements;
+    start.querySelector('.trip-swap').addEventListener('click', () => { [s.from.value, s.to.value] = [s.to.value, s.from.value]; });
+    start.addEventListener('submit', e => {
+      e.preventDefault();
+      const put = (name, val) => {
+        const el = form.elements[name];
+        if (!el || !val) return;
+        el.value = val;
+        ['input', 'change'].forEach(type => el.dispatchEvent(new Event(type, { bubbles: true })));
+      };
+      put('from1', s.from.value.trim());
+      put('to1', s.to.value.trim());
+      put('date1', /^\d{4}-\d{2}-\d{2}$/.test(s.date.value) ? s.date.value : '');
+      put('pax', s.pax.value.trim());
+      form.closest('section').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
 
   form.addEventListener('submit', e => {
     e.preventDefault();
