@@ -191,7 +191,8 @@
   function enhanceCity(input){
     if (input.dataset.dd) return;
     input.dataset.dd = '1';
-    const source = document.getElementById(input.getAttribute('list'));
+    // looked up when the list opens: the city lists are made once the flights have loaded, after this runs
+    const listName = input.getAttribute('list');
     input.removeAttribute('list');
     input.setAttribute('autocomplete', 'off');
     input.setAttribute('role', 'combobox');
@@ -211,6 +212,7 @@
       if (current) current.close();
     }
     function open(){
+      const source = document.getElementById(listName);
       const all = source ? [...source.options].map(o => ({ name: o.value, alt: o.dataset.alt || '' })) : [];
       const q = fold(input.value.trim());
       // 0: the name starts with the typed text, 1: a word in it does, 2: it contains it,

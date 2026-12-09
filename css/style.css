@@ -67,7 +67,7 @@ header{
 header.open .menu-toggle span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
 header.open .menu-toggle span:nth-child(2){ opacity: 0; }
 header.open .menu-toggle span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
-@media (max-width: 960px){
+@media (max-width: 1080px){
   .menu-toggle{ display:flex; }
   .menu{
     display:none; position:absolute; left:0; right:0; top:100%;
@@ -189,8 +189,8 @@ header.open .menu-toggle span:nth-child(3){ transform: translateY(-7px) rotate(-
      (js/site.js measures that height into --hero-photo-h); under it plain navy */
   .hero > .hero-bg{ height: var(--hero-photo-h, 100%); object-position: 30% 65%; }
   .hero::before{ height: var(--hero-photo-h, 100%); background: linear-gradient(180deg, rgba(30,46,61,0.55) 0%, rgba(30,46,61,0.72) 65%, rgba(30,46,61,1) 100%); }
-  .page-hero:has(.trip-card) > .page-hero-bg{ height: var(--hero-photo-h, 100%); object-position: 30% 65%; }
-  .page-hero:has(.trip-card)::before{ height: var(--hero-photo-h, 100%); background: linear-gradient(180deg, rgba(30,46,61,0.55) 0%, rgba(30,46,61,0.72) 65%, rgba(30,46,61,1) 100%); }
+  .page-hero:has(.trip-card) > .page-hero-bg, .page-hero:has(.gc-start) > .page-hero-bg{ height: var(--hero-photo-h, 100%); object-position: 30% 65%; }
+  .page-hero:has(.trip-card)::before, .page-hero:has(.gc-start)::before{ height: var(--hero-photo-h, 100%); background: linear-gradient(180deg, rgba(30,46,61,0.55) 0%, rgba(30,46,61,0.72) 65%, rgba(30,46,61,1) 100%); }
   .hero-inner{ grid-template-columns: 1fr; gap: 40px; }
   .hero-stats{ gap: 18px; }
   .hero-stats strong{ font-size: 1.25rem; }
@@ -652,7 +652,7 @@ footer ul a:hover, .footer-bottom a:hover{ color: var(--accent); }
    Sub pages
    ===================================================================== */
 .menu a[aria-current="page"]::after{ transform: scaleX(1); }
-@media (max-width: 1140px) and (min-width: 961px){ .menu{ gap: 22px; } .menu a{ font-size: 0.84rem; } }
+@media (max-width: 1300px) and (min-width: 1181px){ .menu{ gap: 22px; } .menu a{ font-size: 0.84rem; } }
 
 /* page header: a shorter version of the homepage hero */
 .page-hero{
@@ -832,6 +832,64 @@ section:not(.section-grey) + section:has(> .cta-band){ padding-top: 0; }
 }
 .form-done h3{ font-family:'Playfair Display', serif; font-size: 1.5rem; }
 .form-done p{ color: var(--text-dim); margin-top: 6px; }
+
+/* --- group charter page --- */
+.gc-start{
+  background: var(--white); color: var(--navy); border-radius: 16px; min-width: 0;
+  padding: 24px 24px 22px; box-shadow: 0 24px 56px rgba(0,0,0,0.3);
+  width: 100%; max-width: 440px; justify-self: end;
+}
+.gc-start h2{ font-family:'Playfair Display', serif; font-weight: 700; font-size: 1.35rem; line-height: 1.2; margin-bottom: 14px; }
+.gc-start h2 em{ font-style: italic; color: var(--accent); }
+.gc-start .tf-row > .sb-field{ padding: 10px 14px; }
+.gc-start .tf-row > .tf-to{ padding-left: 24px; }
+.gc-start .tf-row > .tf-from{ padding-right: 24px; }
+.gc-start .tf-row .sb-field input{ font-size: 0.95rem; }
+.gc-start .tf-row .trip-swap{
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
+  width: 32px; height: 32px; border-radius: 50%; padding: 0;
+  background: var(--white); color: var(--navy); border: 1px solid var(--panel-line);
+  font-size: 0.9rem; letter-spacing: 0; box-shadow: 0 2px 6px rgba(30,46,61,0.08); transition: transform .2s ease;
+}
+.gc-start .tf-row .trip-swap:hover{ background: var(--white); border-color: var(--navy); transform: translate(-50%, -50%) rotate(180deg); }
+.gc-start .gc-go{ width: 100%; margin-top: 16px; padding: 14px; font-size: 0.92rem; box-shadow: 0 10px 24px rgba(240,108,37,0.3); }
+.gc-start input[type="number"]{ -moz-appearance: textfield; }
+.gc-start input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
+@media (max-width: 900px){ .gc-start{ max-width: none; justify-self: stretch; } }
+@media (max-width: 480px){ .gc-start{ padding: 20px 16px 18px; } }
+.gc-modal{ width: min(640px, calc(100% - 32px)); }
+.gc-modal .gc-form{ box-shadow: none; border-radius: 0; padding: 24px 28px 28px; }
+@media (max-width: 480px){ .gc-modal .gc-form{ padding: 20px 18px 24px; } .gc-modal .req-head{ padding: 22px 60px 18px 20px; } }
+.gc-hero .hero-stats{ margin-top: 34px; }
+.gc-small{ margin-top: 26px; color: var(--text-dim); font-size: 0.92rem; }
+.gc-small a, .gc-lead a{ color: var(--accent-hover); font-weight: 600; }
+.cards.gc-extras .card{ padding: 24px 24px; }
+.cards.gc-extras h3{ font-size: 1.15rem; }
+.cards .card-num + h3{ margin-top: 2px; }
+.gc-request{ align-items: start; }
+.gc-form .req-legend{ margin-top: 22px; }
+.gc-form > .req-legend:first-child{ margin-top: 0; }
+.gc-form .req-legend small{ font-weight: 400; letter-spacing: normal; color: var(--text-dim); font-size: 0.72rem; }
+.gc-legs{ margin-top: 12px; display:grid; gap: 12px; }
+.gc-legs.is-multi .gc-leg{ border: 1px solid var(--panel-line); border-radius: 12px; padding: 12px 14px 14px; }
+.gc-leg-head{ display:none; align-items:center; justify-content:space-between; }
+.gc-legs.is-multi .gc-leg-head{ display:flex; }
+.gc-leg-head .req-legend{ margin: 0 0 8px; }
+.gc-remove{
+  width: 28px; height: 28px; margin: -6px -6px 4px 0; border: 0; border-radius: 50%; background: transparent;
+  color: var(--text-dim); font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.gc-remove:hover{ background: var(--panel); color: var(--navy); }
+.gc-add{
+  margin-top: 10px; padding: 10px 14px; width: 100%; border: 1px dashed var(--panel-line); border-radius: 10px;
+  background: transparent; color: var(--accent-hover); font: 600 0.9rem 'Inter', sans-serif; cursor: pointer;
+}
+.gc-add:hover{ border-color: var(--accent); background: #fff8f4; }
+.gc-add[hidden]{ display:none; }
+.gc-checks{ gap: 10px 12px; }
+.gc-checks .req-check{ border: 1px solid var(--panel-line); border-radius: 8px; padding: 11px 12px; }
+.gc-checks .req-check:has(input:checked){ border-color: var(--accent); background: #fff8f4; }
+@media (max-width: 480px){ .gc-form .req-fields{ grid-template-columns: minmax(0, 1fr); } }
 /* =====================================================================
    Detail pop-up for one empty leg
    ===================================================================== */
@@ -1268,11 +1326,11 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 }
 .flag-nl{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'%3E%3Cpath fill='%23AE1C28' d='M0 0h9v2H0z'/%3E%3Cpath fill='%23fff' d='M0 2h9v2H0z'/%3E%3Cpath fill='%2321468B' d='M0 4h9v2H0z'/%3E%3C/svg%3E"); background-size: cover; }
 .flag-en{ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30 15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cpath fill='%23012169' d='M0 0v30h60V0z'/%3E%3Cpath stroke='%23fff' stroke-width='6' d='M0 0l60 30m0-30L0 30'/%3E%3Cpath stroke='%23C8102E' stroke-width='4' clip-path='url(%23t)' d='M0 0l60 30m0-30L0 30'/%3E%3Cpath stroke='%23fff' stroke-width='10' d='M30 0v30M0 15h60'/%3E%3Cpath stroke='%23C8102E' stroke-width='6' d='M30 0v30M0 15h60'/%3E%3C/svg%3E"); }
-@media (max-width: 960px){
+@media (max-width: 1080px){
   .lang-switch{ margin-left: auto; margin-right: 12px; }
 }
 .menu a{ white-space: nowrap; }
-@media (max-width: 1060px) and (min-width: 961px){
+@media (max-width: 1180px) and (min-width: 1081px){
   .menu{ gap: 16px; } .menu a{ font-size: 0.8rem; } .menu .menu-cta{ padding: 10px 14px; }
   .lang-switch{ margin-left: 16px; }
 }
@@ -1584,7 +1642,7 @@ html[lang="nl"] .dt-gallery::before{ content:'⤢  Vergroot'; }
 @media (max-width: 900px){
   .hero-inner, .page-hero-inner.split{ display:flex; flex-direction:column; align-items:stretch; gap: 0; }
   .hero-inner > div:first-child, .page-hero-inner.split > div:first-child{ display: contents; }
-  .hero-inner > .trip-card, .page-hero-inner.split > .trip-card{ order: 1; margin-top: 40px; }
+  .hero-inner > .trip-card, .page-hero-inner.split > .trip-card, .page-hero-inner.split > .gc-start{ order: 1; margin-top: 40px; }
   .hero-inner .hero-stats, .page-hero-inner.split .hero-stats{ order: 2; margin-top: 36px; }
 }
 
