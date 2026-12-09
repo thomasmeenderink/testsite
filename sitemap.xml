@@ -44,6 +44,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.dutchjet.nl/privejet-charter"/>
   </url>
   <url>
+    <loc>https://www.dutchjet.nl/groepscharter</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.dutchjet.nl/groepscharter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.dutchjet.nl/en/group-charter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.dutchjet.nl/groepscharter"/>
+  </url>
+  <url>
+    <loc>https://www.dutchjet.nl/en/group-charter</loc>
+    <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://www.dutchjet.nl/groepscharter"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.dutchjet.nl/en/group-charter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.dutchjet.nl/groepscharter"/>
+  </url>
+  <url>
     <loc>https://www.dutchjet.nl/over-ons</loc>
     <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="nl" href="https://www.dutchjet.nl/over-ons"/>

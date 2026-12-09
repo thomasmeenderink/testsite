@@ -1288,6 +1288,128 @@ DEALS_READY.then(function(){  // waits for the flights (Google Sheet or back-up 
   });
 })();
 
+/* ---------- group charter page: request form with one or more flights ---------- */
+// "Retour" shows one flight with a return date, "Enkele reis" one flight, "Meerdere bestemmingen"
+// lets the visitor add up to 6 flights. The request is mailed like the contact form.
+(function(){
+  const form = document.getElementById('groupForm');
+  if (!form) return;
+  const NL = LANG === 'nl';
+  const L = NL
+    ? { flight: 'VLUCHT', from: 'VAN', to: 'NAAR', date: 'DATUM', ret: 'RETOURDATUM', phFrom: 'Vertrek', phTo: 'Bestemming', remove: 'Verwijder vlucht',
+        sent: 'Aanvraag verstuurd', thanks: 'Bedankt, {name}. We sturen je zo snel mogelijk een voorstel via {email}.' }
+    : { flight: 'FLIGHT', from: 'FROM', to: 'TO', date: 'DATE', ret: 'RETURN DATE', phFrom: 'Departure', phTo: 'Destination', remove: 'Remove flight',
+        sent: 'Request sent', thanks: 'Thank you, {name}. We will send you a proposal as soon as possible at {email}.' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const legs = document.getElementById('gcLegs'), add = document.getElementById('gcAdd');
+  const today = new Date().toISOString().slice(0, 10);
+  const MAX_LEGS = 6;
+  const type = () => form.elements.tripType.value;
+  const multi = () => /Meerdere|Multiple/.test(type());
+
+  function addLeg(){
+    const n = legs.children.length + 1;
+    const leg = document.createElement('div');
+    leg.className = 'gc-leg';
+    leg.innerHTML = `
+      <div class="gc-leg-head"><span class="req-legend">${L.flight} ${n}</span>${n > 1 ? `<button type="button" class="gc-remove" aria-label="${L.remove} ${n}">×</button>` : ''}</div>
+      <div class="req-fields">
+        <label>${L.from}<input name="from${n}" required list="cityFromList" placeholder="${L.phFrom}"></label>
+        <label>${L.to}<input name="to${n}" required list="cityToList" placeholder="${L.phTo}"></label>
+        <label>${L.date}<input name="date${n}" type="date" required min="${today}"></label>
+        ${n === 1 ? `<label class="gc-return">${L.ret}<input name="returnDate" type="date" min="${today}"></label>` : ''}
+      </div>`;
+    legs.appendChild(leg);
+    const rm = leg.querySelector('.gc-remove');
+    if (rm) rm.addEventListener('click', () => { leg.remove(); renumber(); });
+    // the next flight starts where the previous one ended
+    if (n > 1) {
+      const prevTo = form.elements['to' + (n - 1)];
+      if (prevTo && prevTo.value) leg.querySelector('input[name^="from"]').value = prevTo.value;
+    }
+    update();
+  }
+  function renumber(){
+    [...legs.children].forEach((leg, i) => {
+      const n = i + 1;
+      leg.querySelector('.req-legend').textContent = `${L.flight} ${n}`;
+      const rm = leg.querySelector('.gc-remove');
+      if (rm) rm.setAttribute('aria-label', `${L.remove} ${n}`);
+      leg.querySelectorAll('input[name]').forEach(inp => { if (inp.name !== 'returnDate') inp.name = inp.name.replace(/\d+$/, n); });
+    });
+    update();
+  }
+  function update(){
+    const isMulti = multi();
+    // only the first flight stays when leaving "multiple destinations"
+    if (!isMulti) [...legs.children].slice(1).forEach(l => l.remove());
+    legs.classList.toggle('is-multi', isMulti);
+    const ret = legs.querySelector('.gc-return');
+    if (ret) {
+      const on = type() === 'Retour' || type() === 'Return';
+      ret.hidden = !on;
+      ret.querySelector('input').required = on;
+    }
+    add.hidden = !isMulti || legs.children.length >= MAX_LEGS;
+  }
+  // a destination filled in later becomes the departure of the next flight, if that is still empty
+  legs.addEventListener('change', e => {
+    const m = e.target.name && e.target.name.match(/^to(\d+)$/);
+    const next = m && form.elements['from' + (+m[1] + 1)];
+    if (next && !next.value) next.value = e.target.value;
+  });
+  form.elements.tripType.addEventListener('change', () => {
+    if (multi() && legs.children.length < 2) addLeg(); else update();
+  });
+  add.addEventListener('click', () => {
+    addLeg();
+    const last = legs.lastElementChild.querySelector('input[name^="to"]');
+    if (last) last.focus();
+  });
+  addLeg();
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const v = n => (form.elements[n] ? form.elements[n].value.trim() : '');
+    const d = n => v(n).split('-').reverse().join('-');  // 2027-05-01 -> 01-05-2027
+    const fields = { 'Soort': 'Groepscharter', 'Taal': LANG.toUpperCase(), 'Soort reis': v('tripType') };
+    [...legs.children].forEach((leg, i) => {
+      const n = i + 1;
+      fields['Vlucht ' + n] = `${v('from' + n)} → ${v('to' + n)} · ${d("date" + n)}`;
+    });
+    if (!legs.querySelector('.gc-return').hidden) fields["Retourdatum"] = d("returnDate");
+    const extras = [...form.querySelectorAll('input[name="extras"]:checked')].map(c => c.value);
+    Object.assign(fields, {
+      'Aantal personen': v('pax'), 'Soort groep': v('groupType'), 'Bagage': v('baggage'),
+      'Extra wensen': extras.join(', ') || '-',
+      'Naam': v('name'), 'Bedrijf': v('company') || '-', 'E-mail': v('email'), 'Telefoon': v('phone') || '-',
+      'Opmerkingen': v('message') || '-', _replyto: v('email')
+    });
+    const btn = form.querySelector('.req-submit'), note = form.querySelector('.req-note');
+    const fieldsShown = [...form.children];
+    fieldsShown.forEach(el => { el.hidden = true; });
+    const done = document.createElement('div');
+    done.className = 'form-done';
+    done.innerHTML = `
+      <div class="tick">✓</div>
+      <h3>${L.sent}</h3>
+      <p>${esc(L.thanks.replace('{name}', v('name')).replace('{email}', v('email')))}</p>`;
+    form.appendChild(done);
+    form.scrollIntoView({ block: 'start' });
+    sendRequest(`Groepscharter: ${v('pax')} personen, ${v('from1')} → ${v('to1')} (${v('name')})`, fields)
+      .then(() => { fieldsShown.forEach(el => el.remove()); })
+      .catch(() => {
+        done.remove();
+        fieldsShown.forEach(el => { el.hidden = false; });
+        update();
+        btn.disabled = false; btn.textContent = t('retry');
+        note.classList.add('error');
+        note.textContent = t('sendFailed', { email: CONTACT_EMAIL });
+      });
+  });
+})();
+
 /* ---------- empty legs page: the search and filters fold away behind one button on phones ---------- */
 (function(){
   const box = document.getElementById('legsFilter');
