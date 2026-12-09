@@ -228,6 +228,40 @@ section > *{ max-width: 1180px; margin-left: auto; margin-right: auto; }
 .deals-dots span.active{ background: var(--accent); width: 22px; }
 
 .deals-nav button.is-off{ opacity: 0.35; cursor: default; background: var(--white); border-color: var(--panel-line); color: var(--navy); }
+.deals-foot{ display:flex; justify-content:center; margin-top: 12px; }
+@media (min-width: 641px){
+  /* larger screens: the link sits top right, just before the arrows, in line with the title */
+  #deals{
+    display:grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 28px; align-items: end;
+    /* same 1180px content width as the other sections */
+    padding-left: max(6vw, calc((100% - 1180px) / 2)); padding-right: max(6vw, calc((100% - 1180px) / 2));
+  }
+  #deals > *{ max-width: none; margin-left: 0; margin-right: 0; }
+  .deals-head{ display: contents; }
+  .deals-head > div:first-child{ grid-column: 1; grid-row: 1; margin-bottom: 44px; }
+  .deals-foot{ grid-column: 2; grid-row: 1; margin: 0 0 50px; }
+  .deals-nav{ grid-column: 3; grid-row: 1; margin-bottom: 44px; }
+  #deals .deals-grid{ grid-column: 1 / -1; grid-row: 2; min-width: 0; width: 100%; }
+}
+.deals-all{
+  display:inline-flex; align-items:center; gap: 8px; padding: 6px 0;
+  font-weight: 600; font-size: 0.95rem; color: var(--accent); text-decoration: none;
+  border-bottom: 2px solid currentColor;
+}
+.deals-all span{ transition: transform .2s ease; }
+.deals-all:hover{ color: var(--accent-hover); }
+.deals-all:hover span{ transform: translateX(4px); }
+@media (max-width: 640px){
+  /* phones: title, cards, then the arrows and dots, then the button to all empty legs */
+  #deals{ display:flex; flex-direction: column; }
+  .deals-head{ display: contents; }
+  .deals-head > div:first-child{ order: 1; margin-bottom: 24px; }
+  #deals .deals-grid{ order: 2; padding-bottom: 20px; min-width: 0; width: 100%; }
+  /* swiping is enough on a phone (the next card peeks in): only the dots stay, to show where you are */
+  .deals-nav{ order: 3; justify-content: center; }
+  .deals-nav button{ display: none; }
+  .deals-foot{ order: 4; margin-top: 22px; width: 100%; }
+}
 .deals-grid{
   position: relative;
   display:flex; gap: 24px; overflow-x:auto; scroll-snap-type:x mandatory;
